@@ -1,0 +1,13 @@
+id: wishlist
+title: "Add per-user wishlist management"
+task_type: feature
+category: catalog
+requires:
+  classes: [InMemoryRepo, CartService, App]
+files_to_modify: [shoplite/repository.py, shoplite/app.py, shoplite/errors.py]
+new_files: [shoplite/wishlist.py]
+params:
+  max_items:    {choices: [5, 10, 25]}
+  duplicates:   {choices: [reject, ignore]}
+  move_removes: {choices: [true, false]}
+expected_f2p_min: 6

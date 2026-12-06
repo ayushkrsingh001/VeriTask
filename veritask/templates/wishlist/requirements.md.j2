@@ -1,0 +1,13 @@
+- REQ-1: `WishlistService` (exposed as `app.wishlist`) manages per-user wishlists via `add(user_id, product_id)`, `remove(user_id, product_id)`, `list(user_id)`, and `move_to_cart(user_id, product_id, cart_id, quantity=1)`.
+- REQ-2: Adding an unknown `product_id` raises `NotFound`.
+- REQ-3: Each user wishlist may hold at most {{ max_items }} items; adding another distinct product raises `WishlistError("full")`.
+- REQ-4: Adding a product already in the user's wishlist {% if duplicates == "reject" %}raises `WishlistError("duplicate")`{% else %}is a no-op (ignores the duplicate without failing or counting twice){% endif %}.
+- REQ-5: `remove(user_id, product_id)` removes the item from the wishlist or raises `NotFound` if absent.
+- REQ-6: `move_to_cart(user_id, product_id, cart_id, quantity=1)` checks that the item is in the wishlist (`NotFound` if absent), verifies sufficient stock (`OutOfStock` if insufficient, leaving wishlist unchanged), adds the item to the cart, and {% if move_removes %}removes it from the wishlist{% else %}keeps it on the wishlist{% endif %}.
+<!-- CONTRACT -->
+- `shoplite/errors.py`:
+  - `WishlistError(ShopError)` — `__init__(self, reason: str)` storing `self.reason` in `{"full", "duplicate"}`.
+- `shoplite/wishlist.py`:
+  - `WishlistService(repo, cart_service)` with `add`, `remove`, `list`, `move_to_cart`.
+- `shoplite/app.py`:
+  - `App` gains attribute `wishlist: WishlistService` wired in `build_app`.

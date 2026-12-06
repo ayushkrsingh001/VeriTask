@@ -1,0 +1,21 @@
+"""Default configuration paths and constants for VeriTask."""
+
+from pathlib import Path
+
+ROOT_DIR = Path(__file__).resolve().parent.parent
+DEFAULT_TARGET = Path("targets/shoplite")
+DEFAULT_OUTPUT_DIR = Path("output")
+DEFAULT_TASKS_DIR = DEFAULT_OUTPUT_DIR / "tasks"
+DEFAULT_REJECTED_DIR = DEFAULT_OUTPUT_DIR / "rejected"
+DEFAULT_REPORTS_DIR = DEFAULT_OUTPUT_DIR / "reports"
+DEFAULT_CHARTS_DIR = DEFAULT_REPORTS_DIR / "charts"
+DEFAULT_LLM_CACHE_DIR = DEFAULT_OUTPUT_DIR / "llm_cache"
+
+DEFAULT_SEED = 42
+DEFAULT_COUNT = 12
+FLAKE_RUNS_DEFAULT = 5
+SANDBOX_TIMEOUT_S = 60
+PYTEST_TEST_TIMEOUT_S = 30
+MUTATION_MAX_MUTANTS = 12
+MUTATION_MIN_SCORE = 0.70
+MIN_LEAK_LINE_LEN = 12

@@ -1,0 +1,13 @@
+- REQ-1: Define a runtime-checkable `PricingStrategy` `Protocol` in `shoplite/pricing.py` with methods `line_total_cents(unit_price_cents, quantity) -> int` and `subtotal_cents(lines) -> int`.
+- REQ-2: Implement `{{ strategy_name }}` in `shoplite/pricing.py` satisfying `PricingStrategy` with standard unit-price multiplication and line summation.
+- REQ-3: Refactor `PricingService` to delegate calculations to an optional `PricingStrategy` (defaulting to `{{ strategy_name }}()`) while preserving full backward compatibility.
+- REQ-4: {% if inject_via == "setter" %}`OrderService` provides `set_pricing_strategy(strategy: PricingStrategy) -> None` so callers can replace the active pricing strategy after construction.{% else %}`OrderService` accepts any `PricingStrategy` implementation via its `pricing` constructor parameter.{% endif %}
+- REQ-5: `OrderService.checkout` uses the active `PricingStrategy` when computing `Order.subtotal_cents` and `Order.total_cents`.
+- REQ-6: All existing ShopLite pricing and order behaviors remain intact.
+<!-- CONTRACT -->
+- `shoplite/pricing.py`:
+  - `PricingStrategy(Protocol)` (decorated with `@runtime_checkable`)
+  - `{{ strategy_name }}` implementing `PricingStrategy`
+  - `PricingService(strategy: PricingStrategy | None = None)`
+- `shoplite/orders.py`:
+  - {% if inject_via == "setter" %}`OrderService.set_pricing_strategy(strategy: PricingStrategy) -> None`{% else %}`OrderService(..., pricing: PricingStrategy, ...)`{% endif %}

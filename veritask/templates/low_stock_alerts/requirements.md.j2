@@ -1,0 +1,9 @@
+- REQ-1: `InventoryService.register_alert_handler(callback)` registers a callable invoked as `callback(product_id, remaining_stock)` when a reservation causes low stock.
+- REQ-2: Low stock is triggered after `reserve(product_id, quantity)` when remaining stock is `<= {{ threshold }}`{% if not include_zero %} and strictly greater than `0` (zero stock does NOT trigger an alert){% else %} (including `0` remaining stock){% endif %}.
+- REQ-3: Above the threshold (`stock > {{ threshold }}`), `reserve` does NOT trigger any alert.
+- REQ-4: Alert frequency is `{{ fire }}`: {% if fire == "once" %}an alert fires only once per product while stock stays at or below {{ threshold }}, resetting only if `release` raises stock back above {{ threshold }}{% else %}an alert fires on every `reserve` call that leaves stock in the low-stock range{% endif %}.
+- REQ-5: `InventoryService.release(product_id, quantity)` never triggers low-stock alerts.
+- REQ-6: Multiple registered handlers are all notified in registration order.
+<!-- CONTRACT -->
+- `shoplite/inventory.py`:
+  - `InventoryService.register_alert_handler(callback: Callable[[str, int], None]) -> None`

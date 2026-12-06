@@ -1,0 +1,17 @@
+- REQ-1: `TaxService` (exposed as `app.tax`) supports registering region rates (`set_rate(region, rate_bp)`) with default region `"US"` configured at {{ rate_bp }} basis points.
+- REQ-2: `OrderService.checkout(cart_id, region=None, discount_cents=0)` computes `Order.tax_cents` when `region` is provided, and keeps `tax_cents = 0` when `region` is `None`.
+- REQ-3: Unknown `region` values raise `NotFound`.
+{% if exempt_category == "none" %}
+- REQ-4: All product categories are taxable (no category exemptions).
+{% else %}
+- REQ-4: Products in category `"{{ exempt_category }}"` are tax-exempt and excluded from the taxable base.
+{% endif %}
+- REQ-5: Tax is calculated on {% if tax_on == "after_discount" %}the taxable subtotal minus `discount_cents` (clamped at 0){% else %}the taxable subtotal before discounts{% endif %}.
+- REQ-6: Tax rounding uses integer {{ rounding }} rounding on `(taxable_cents * rate_bp) / 10000`, and `Order.total_cents = subtotal_cents - discount_cents + tax_cents`.
+<!-- CONTRACT -->
+- `shoplite/tax.py`:
+  - `TaxService()` with `set_rate(region: str, rate_bp: int) -> None` and `calculate_tax_cents(lines: list[OrderLine], products: dict[str, Product], region: str, discount_cents: int = 0) -> int`.
+- `shoplite/app.py`:
+  - `App` gains attribute `tax: TaxService` wired in `build_app`.
+- `shoplite/orders.py`:
+  - `OrderService.checkout(cart_id: str, region: str | None = None, discount_cents: int = 0) -> Order`

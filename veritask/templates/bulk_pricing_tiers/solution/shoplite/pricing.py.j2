@@ -1,0 +1,76 @@
+"""Pricing service for ShopLite with bulk quantity tiers."""
+
+from __future__ import annotations
+
+from shoplite.models import OrderLine, Product
+
+
+class PricingService:
+    """Calculates line totals and order subtotals with bulk tier discounts."""
+
+    def line_total_cents(self, unit_price_cents: int, quantity: int) -> int:
+        """Compute un-discounted total price in cents for a single order line."""
+        return unit_price_cents * quantity
+
+    def tiered_line_total_cents(
+        self,
+        unit_price_cents: int,
+        quantity: int,
+        tier_quantity: int | None = None,
+    ) -> int:
+        """Compute line total after applying bulk quantity tier discount."""
+        raw = unit_price_cents * quantity
+        effective_qty = quantity if tier_quantity is None else tier_quantity
+        {% if tiers == "3-tier" %}
+        if effective_qty >= 10:
+            pct = 20
+        elif effective_qty >= 5:
+            pct = 10
+        else:
+            pct = 0
+        {% else %}
+        if effective_qty >= 5:
+            pct = 10
+        else:
+            pct = 0
+        {% endif %}
+        if pct == 0:
+            return raw
+        {% if rounding == "half_up" %}
+        discount = (raw * pct + 50) // 100
+        {% else %}
+        discount = (raw * pct) // 100
+        {% endif %}
+        return raw - discount
+
+    def subtotal_cents(
+        self,
+        lines: list[OrderLine],
+        products: dict[str, Product] | None = None,
+    ) -> int:
+        """Compute subtotal in cents across all order lines honoring bulk tiers."""
+        {% if tier_basis == "per_category" %}
+        category_totals: dict[str, int] = {}
+        if products is not None:
+            for line in lines:
+                prod = products.get(line.product_id)
+                if prod is not None:
+                    category_totals[prod.category] = category_totals.get(prod.category, 0) + line.quantity
+
+        total = 0
+        for line in lines:
+            tier_qty = line.quantity
+            if products is not None and line.product_id in products:
+                tier_qty = category_totals[products[line.product_id].category]
+            total += self.tiered_line_total_cents(
+                line.unit_price_cents,
+                line.quantity,
+                tier_quantity=tier_qty,
+            )
+        return total
+        {% else %}
+        return sum(
+            self.tiered_line_total_cents(line.unit_price_cents, line.quantity)
+            for line in lines
+        )
+        {% endif %}

@@ -1,0 +1,14 @@
+id: pagination_sorting
+title: "Add paginated and sorted product listing"
+task_type: feature
+category: catalog
+requires:
+  classes: [InMemoryRepo]
+files_to_modify: [shoplite/repository.py, shoplite/errors.py]
+new_files: []
+params:
+  sort_by:           {choices: [price, name, stock]}
+  default_page_size: {choices: [5, 10, 20]}
+  max_page_size:     {choices: [50, 100]}
+  tie_breaker:       {choices: [id, name]}
+expected_f2p_min: 6

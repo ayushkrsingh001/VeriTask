@@ -1,0 +1,12 @@
+- REQ-1: `InMemoryRepo.list_products_page(page=1, page_size=None, sort_by="{{ sort_by }}", order="asc")` returns a `PageResult(items, total, page, page_size, total_pages)`.
+- REQ-2: When `page_size` is `None`, it defaults to {{ default_page_size }}; any `page_size` greater than {{ max_page_size }} is clamped to {{ max_page_size }}.
+- REQ-3: `sort_by` supports `"price"`, `"name"`, and `"stock"` (default `"{{ sort_by }}"`), and `order` supports `"asc"` and `"desc"`.
+- REQ-4: Ties on the primary sort field are broken deterministically in ascending order by product `{{ tie_breaker }}`.
+- REQ-5: Out-of-range pages (`page > total_pages`) return an empty `items` list while preserving `total` and `total_pages`.
+- REQ-6: Invalid arguments (`page < 1`, `page_size < 1`, unknown `sort_by`, or unknown `order`) raise `InvalidPagination`.
+<!-- CONTRACT -->
+- `shoplite/errors.py`:
+  - `InvalidPagination(ShopError)`
+- `shoplite/repository.py`:
+  - `PageResult` dataclass with attributes `items: list[Product]`, `total: int`, `page: int`, `page_size: int`, `total_pages: int`.
+  - `InMemoryRepo.list_products_page(page: int = 1, page_size: int | None = None, sort_by: str = "{{ sort_by }}", order: str = "asc") -> PageResult`

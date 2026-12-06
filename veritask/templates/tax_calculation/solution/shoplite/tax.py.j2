@@ -1,0 +1,53 @@
+"""Region-based tax calculation service for ShopLite."""
+
+from __future__ import annotations
+
+from shoplite.errors import NotFound
+from shoplite.models import OrderLine, Product
+
+
+class TaxService:
+    """Computes deterministic integer tax amounts per region."""
+
+    def __init__(self) -> None:
+        """Initialize TaxService with default US rate."""
+        self._rates_bp: dict[str, int] = {"US": {{ rate_bp }}}
+
+    def set_rate(self, region: str, rate_bp: int) -> None:
+        """Register or update a region's tax rate in basis points."""
+        self._rates_bp[region] = rate_bp
+
+    def calculate_tax_cents(
+        self,
+        lines: list[OrderLine],
+        products: dict[str, Product],
+        region: str,
+        discount_cents: int = 0,
+    ) -> int:
+        """Calculate tax in cents for order lines in the given region."""
+        if region not in self._rates_bp:
+            raise NotFound(f"Unknown tax region '{region}'")
+        rate_bp = self._rates_bp[region]
+
+        taxable = 0
+        for line in lines:
+            product = products.get(line.product_id)
+            {% if exempt_category != "none" %}
+            if product is not None and product.category == "{{ exempt_category }}":
+                continue
+            {% endif %}
+            taxable += line.unit_price_cents * line.quantity
+
+        {% if tax_on == "after_discount" %}
+        taxable = max(0, taxable - discount_cents)
+        {% endif %}
+
+        numerator = taxable * rate_bp
+        {% if rounding == "bankers" %}
+        quot, rem = divmod(numerator, 10000)
+        if rem > 5000 or (rem == 5000 and quot % 2 == 1):
+            quot += 1
+        return quot
+        {% else %}
+        return (numerator + 5000) // 10000
+        {% endif %}

@@ -1,0 +1,13 @@
+id: order_cancellation
+title: "Add order cancellation with restocking policy"
+task_type: feature
+category: orders
+requires:
+  classes: [OrderService, InventoryService, Clock]
+files_to_modify: [shoplite/orders.py, shoplite/errors.py]
+new_files: []
+params:
+  window_minutes: {choices: [30, 60, 1440]}
+  restock:        {choices: [full, none_if_perishable]}
+  idempotent:     {choices: [true, false]}
+expected_f2p_min: 6

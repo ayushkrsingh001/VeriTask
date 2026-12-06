@@ -1,0 +1,9 @@
+- REQ-1: `InMemoryRepo.search_products(query="", category=None, min_price=None, max_price=None)` returns matching `Product` objects preserving insertion order.
+- REQ-2: Name matching uses `{{ match }}` matching ({% if match == "substring" %}query appears anywhere in product name{% elif match == "prefix" %}product name starts with query{% else %}query equals a whitespace-separated word token in product name{% endif %}) and is case-{{ case }}.
+- REQ-3: An empty or whitespace-only `query` matches all products (subject to category/price filters).
+- REQ-4: When `category` is provided, only products with `product.category == category` are returned.
+- REQ-5: Price bounds (`min_price`, `max_price`) use {% if price_inclusive %}inclusive (`>=`, `<=`){% else %}strictly exclusive (`>`, `<`){% endif %} comparisons.
+- REQ-6: Combining `query`, `category`, and price bounds applies all active filters together (logical AND).
+<!-- CONTRACT -->
+- `shoplite/repository.py`:
+  - `InMemoryRepo.search_products(query: str = "", category: str | None = None, min_price: int | None = None, max_price: int | None = None) -> list[Product]`

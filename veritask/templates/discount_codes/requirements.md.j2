@@ -1,0 +1,30 @@
+- REQ-1: Shop admins can create a discount code via `app.discounts.create_code(...)`.
+- REQ-2: `OrderService.checkout(cart_id, discount_code=None)` accepts an optional `discount_code`; when omitted or `None`, behavior is identical to baseline (`discount_cents` is 0).
+{% if kind == "percent" %}
+- REQ-3: A percent code of {{ value_percent }}% reduces the subtotal by {% if rounding == "floor" %}floor(subtotal * {{ value_percent }} / 100){% else %}half_up(subtotal * {{ value_percent }} / 100){% endif %} cents, stored in `Order.discount_cents`, with `Order.total_cents = subtotal - discount + tax` (`tax_cents` stays 0).
+{% else %}
+- REQ-3: A fixed-amount code of {{ value_fixed }} cents reduces the subtotal by {{ value_fixed }} cents, stored in `Order.discount_cents`, with `Order.total_cents = subtotal - discount + tax` (`tax_cents` stays 0).
+{% endif %}
+- REQ-4: Discount code lookup is {% if case_sensitive %}case-sensitive{% else %}case-insensitive{% endif %}.
+- REQ-5: Looking up an unknown discount code raises `InvalidDiscount("unknown")`.
+- REQ-6: The discount amount never exceeds the cart subtotal (`Order.total_cents` is never negative).
+- REQ-7: If checkout fails for any reason (invalid code or `OutOfStock`), no inventory stock is reserved and no discount use is consumed.
+{% if min_subtotal > 0 %}
+- REQ-8: Discount codes require a minimum subtotal of {{ min_subtotal }} cents; below this threshold, checkout raises `InvalidDiscount("min_subtotal")`.
+{% endif %}
+{% if max_uses is not none %}
+- REQ-9: A discount code may be used at most {{ max_uses }} time(s) across successful orders; further attempts raise `InvalidDiscount("exhausted")`. Failed checkouts do not consume a use.
+{% endif %}
+{% if has_expiry %}
+- REQ-10: Expired codes (`clock.now() >= expires_at` using the injected `Clock`) raise `InvalidDiscount("expired")`.
+{% endif %}
+<!-- CONTRACT -->
+- `shoplite/errors.py`:
+  - `InvalidDiscount(ShopError)` — `__init__(self, reason: str)` storing `self.reason` in `{"unknown", "expired", "exhausted", "min_subtotal"}`.
+- `shoplite/discounts.py`:
+  - `DiscountService(repo, clock)`
+  - `DiscountService.create_code(code: str, kind: str, value: int, min_subtotal_cents: int = ..., max_uses: int | None = None, expires_at: datetime | None = None) -> None`
+- `shoplite/app.py`:
+  - `App` gains attribute `discounts: DiscountService` wired in `build_app`.
+- `shoplite/orders.py`:
+  - `OrderService.checkout(cart_id: str, discount_code: str | None = None) -> Order`

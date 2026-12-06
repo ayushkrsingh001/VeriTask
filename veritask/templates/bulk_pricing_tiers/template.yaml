@@ -1,0 +1,13 @@
+id: bulk_pricing_tiers
+title: "Add bulk quantity pricing tiers"
+task_type: feature
+category: pricing
+requires:
+  classes: [PricingService, OrderService, Product]
+files_to_modify: [shoplite/pricing.py, shoplite/orders.py]
+new_files: []
+params:
+  tiers:      {choices: ["2-tier", "3-tier"]}
+  tier_basis: {choices: [per_line, per_category]}
+  rounding:   {choices: [floor, half_up]}
+expected_f2p_min: 6

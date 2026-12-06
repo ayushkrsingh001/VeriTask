@@ -1,0 +1,14 @@
+id: tax_calculation
+title: "Add region-based tax calculation to checkout"
+task_type: feature
+category: pricing
+requires:
+  classes: [OrderService, InMemoryRepo, Product]
+files_to_modify: [shoplite/orders.py, shoplite/app.py]
+new_files: [shoplite/tax.py]
+params:
+  rate_bp:         {choices: [500, 800, 1000, 1250]}
+  rounding:        {choices: [half_up, bankers]}
+  tax_on:          {choices: [subtotal, after_discount]}
+  exempt_category: {choices: [books, food, none]}
+expected_f2p_min: 6

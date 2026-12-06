@@ -1,0 +1,162 @@
+"""Regression tests for bugfix: {{ bug.bug_id }}."""
+
+from __future__ import annotations
+
+import pytest
+
+from shoplite import App, OutOfStock
+
+
+{% if bug.bug_id == "merge_qty_overwrite" %}
+@pytest.mark.req("REQ-1")
+def test_add_same_product_accumulates_quantity_public(seeded_app: App) -> None:
+    cart = seeded_app.cart.create_cart()
+    seeded_app.cart.add_item(cart.id, "p-book-1", 2)
+    seeded_app.cart.add_item(cart.id, "p-book-1", 3)
+    assert cart.items[0].quantity == 5
+
+
+@pytest.mark.req("REQ-1")
+def test_add_same_product_three_times_accumulates(seeded_app: App) -> None:
+    cart = seeded_app.cart.create_cart()
+    seeded_app.cart.add_item(cart.id, "p-toy-1", 1)
+    seeded_app.cart.add_item(cart.id, "p-toy-1", 2)
+    seeded_app.cart.add_item(cart.id, "p-toy-1", 4)
+    assert len(cart.items) == 1
+    assert cart.items[0].quantity == 7
+
+
+@pytest.mark.req("REQ-2")
+def test_merged_quantity_reflected_in_subtotal(seeded_app: App) -> None:
+    cart = seeded_app.cart.create_cart()
+    seeded_app.cart.add_item(cart.id, "p-food-1", 2)
+    seeded_app.cart.add_item(cart.id, "p-food-1", 3)
+    assert seeded_app.cart.subtotal_cents(cart.id) == 6000
+{% elif bug.bug_id == "release_off_by_one" %}
+@pytest.mark.req("REQ-1")
+def test_release_restores_exact_quantity_public(seeded_app: App) -> None:
+    seeded_app.inventory.reserve("p-book-1", 4)
+    seeded_app.inventory.release("p-book-1", 4)
+    assert seeded_app.inventory.available("p-book-1") == 10
+
+
+@pytest.mark.req("REQ-1")
+def test_release_partial_quantity_exact(seeded_app: App) -> None:
+    seeded_app.inventory.reserve("p-food-1", 6)
+    seeded_app.inventory.release("p-food-1", 2)
+    assert seeded_app.inventory.available("p-food-1") == 11
+
+
+@pytest.mark.req("REQ-2")
+def test_release_single_unit_restores_one(seeded_app: App) -> None:
+    seeded_app.inventory.reserve("p-toy-2", 1)
+    seeded_app.inventory.release("p-toy-2", 1)
+    assert seeded_app.inventory.available("p-toy-2") == 2
+{% elif bug.bug_id == "stock_boundary" %}
+@pytest.mark.req("REQ-1")
+def test_reserve_exact_remaining_stock_succeeds_public(seeded_app: App) -> None:
+    seeded_app.inventory.reserve("p-toy-2", 2)
+    assert seeded_app.inventory.available("p-toy-2") == 0
+
+
+@pytest.mark.req("REQ-1")
+def test_checkout_last_unit_succeeds(seeded_app: App) -> None:
+    seeded_app.inventory.reserve("p-toy-2", 1)
+    cart = seeded_app.cart.create_cart()
+    seeded_app.cart.add_item(cart.id, "p-toy-2", 1)
+    order = seeded_app.orders.checkout(cart.id)
+    assert order.status == "PLACED"
+    assert seeded_app.inventory.available("p-toy-2") == 0
+
+
+@pytest.mark.req("REQ-2")
+def test_reserve_beyond_stock_still_raises(seeded_app: App) -> None:
+    seeded_app.inventory.reserve("p-toy-2", 2)
+    with pytest.raises(OutOfStock):
+        seeded_app.inventory.reserve("p-toy-2", 1)
+{% elif bug.bug_id == "remove_wrong_item" %}
+@pytest.mark.req("REQ-1")
+def test_remove_second_item_preserves_first_public(seeded_app: App) -> None:
+    cart = seeded_app.cart.create_cart()
+    seeded_app.cart.add_item(cart.id, "p-book-1", 1)
+    seeded_app.cart.add_item(cart.id, "p-toy-1", 2)
+    seeded_app.cart.remove_item(cart.id, "p-toy-1")
+    assert [item.product_id for item in cart.items] == ["p-book-1"]
+
+
+@pytest.mark.req("REQ-1")
+def test_remove_middle_item_from_three_items(seeded_app: App) -> None:
+    cart = seeded_app.cart.create_cart()
+    seeded_app.cart.add_item(cart.id, "p-book-1", 1)
+    seeded_app.cart.add_item(cart.id, "p-toy-1", 1)
+    seeded_app.cart.add_item(cart.id, "p-food-1", 1)
+    seeded_app.cart.remove_item(cart.id, "p-toy-1")
+    assert [item.product_id for item in cart.items] == ["p-book-1", "p-food-1"]
+
+
+@pytest.mark.req("REQ-2")
+def test_remove_item_updates_subtotal_correctly(seeded_app: App) -> None:
+    cart = seeded_app.cart.create_cart()
+    seeded_app.cart.add_item(cart.id, "p-book-1", 1)  # 2500
+    seeded_app.cart.add_item(cart.id, "p-food-1", 2)  # 2400
+    seeded_app.cart.remove_item(cart.id, "p-food-1")
+    assert seeded_app.cart.subtotal_cents(cart.id) == 2500
+{% elif bug.bug_id == "subtotal_ignores_qty" %}
+@pytest.mark.req("REQ-1")
+def test_subtotal_multiplies_by_quantity_public(seeded_app: App) -> None:
+    cart = seeded_app.cart.create_cart()
+    seeded_app.cart.add_item(cart.id, "p-book-1", 3)
+    assert seeded_app.cart.subtotal_cents(cart.id) == 7500
+
+
+@pytest.mark.req("REQ-1")
+def test_subtotal_multi_line_quantities(seeded_app: App) -> None:
+    cart = seeded_app.cart.create_cart()
+    seeded_app.cart.add_item(cart.id, "p-toy-1", 2)   # 3000
+    seeded_app.cart.add_item(cart.id, "p-food-1", 4)  # 4800
+    assert seeded_app.cart.subtotal_cents(cart.id) == 7800
+
+
+@pytest.mark.req("REQ-2")
+def test_subtotal_after_merging_quantity(seeded_app: App) -> None:
+    cart = seeded_app.cart.create_cart()
+    seeded_app.cart.add_item(cart.id, "p-book-2", 1)
+    seeded_app.cart.add_item(cart.id, "p-book-2", 2)
+    assert seeded_app.cart.subtotal_cents(cart.id) == 12000
+{% elif bug.bug_id == "checkout_partial_reserve" %}
+@pytest.mark.req("REQ-1")
+def test_failed_checkout_rolls_back_earlier_stock_public(seeded_app: App) -> None:
+    cart = seeded_app.cart.create_cart()
+    seeded_app.cart.add_item(cart.id, "p-book-1", 4)
+    seeded_app.cart.add_item(cart.id, "p-toy-2", 5)  # exceeds stock 2
+    with pytest.raises(OutOfStock):
+        seeded_app.orders.checkout(cart.id)
+    assert seeded_app.inventory.available("p-book-1") == 10
+
+
+@pytest.mark.req("REQ-1")
+def test_failed_checkout_rolls_back_multiple_prior_lines(seeded_app: App) -> None:
+    cart = seeded_app.cart.create_cart()
+    seeded_app.cart.add_item(cart.id, "p-book-1", 2)
+    seeded_app.cart.add_item(cart.id, "p-food-1", 3)
+    seeded_app.cart.add_item(cart.id, "p-toy-2", 9)
+    with pytest.raises(OutOfStock):
+        seeded_app.orders.checkout(cart.id)
+    assert seeded_app.inventory.available("p-book-1") == 10
+    assert seeded_app.inventory.available("p-food-1") == 15
+
+
+@pytest.mark.req("REQ-2")
+def test_subsequent_valid_checkout_succeeds_after_rollback(seeded_app: App) -> None:
+    bad_cart = seeded_app.cart.create_cart()
+    seeded_app.cart.add_item(bad_cart.id, "p-book-1", 9)
+    seeded_app.cart.add_item(bad_cart.id, "p-toy-2", 5)
+    with pytest.raises(OutOfStock):
+        seeded_app.orders.checkout(bad_cart.id)
+
+    good_cart = seeded_app.cart.create_cart()
+    seeded_app.cart.add_item(good_cart.id, "p-book-1", 9)
+    order = seeded_app.orders.checkout(good_cart.id)
+    assert order.status == "PLACED"
+    assert seeded_app.inventory.available("p-book-1") == 1
+{% endif %}

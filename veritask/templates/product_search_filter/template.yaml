@@ -1,0 +1,13 @@
+id: product_search_filter
+title: "Add product search and filtering to repository"
+task_type: feature
+category: catalog
+requires:
+  classes: [InMemoryRepo, Product]
+files_to_modify: [shoplite/repository.py]
+new_files: []
+params:
+  match:           {choices: [substring, prefix, token]}
+  case:            {choices: [sensitive, insensitive]}
+  price_inclusive: {choices: [true, false]}
+expected_f2p_min: 6

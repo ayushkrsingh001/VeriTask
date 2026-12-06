@@ -1,0 +1,5 @@
+- REQ-1: Resolve the reported defect: {{ bug.symptom }}
+- REQ-2: Preserve all existing ShopLite public interfaces and behaviors without regressions.
+<!-- CONTRACT -->
+- Affected API: `{{ bug.contract_hint }}` in `{{ bug.file_path }}`
+- Do not break any existing passing tests in `tests/`.

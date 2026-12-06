@@ -1,0 +1,16 @@
+- REQ-1: `PricingService.tiered_line_total_cents(unit_price_cents, quantity, tier_quantity=None)` applies bulk percentage discounts based on effective quantity.
+{% if tiers == "2-tier" %}
+- REQ-2: Bulk tiers use a 2-tier schedule: quantity >= 5 receives a 10% discount; quantities below 5 receive 0% discount.
+{% else %}
+- REQ-2: Bulk tiers use a 3-tier schedule: quantity 5..9 receives a 10% discount, quantity >= 10 receives a 20% discount, and quantities below 5 receive 0% discount.
+{% endif %}
+- REQ-3: Tier qualification is evaluated {% if tier_basis == "per_category" %}per product category across all lines in the order{% else %}per individual order line independently{% endif %}.
+- REQ-4: Discount amounts in cents are rounded using {{ rounding }} integer rounding (`{% if rounding == "half_up" %}(raw * pct + 50) // 100{% else %}(raw * pct) // 100{% endif %}`).
+- REQ-5: `PricingService.subtotal_cents(lines, products=None)` and `OrderService.checkout(cart_id)` honor bulk pricing tiers when computing `Order.subtotal_cents` and `Order.total_cents`.
+- REQ-6: Existing single-unit and sub-threshold (< 5) pricing behavior remains unchanged.
+<!-- CONTRACT -->
+- `shoplite/pricing.py`:
+  - `PricingService.tiered_line_total_cents(unit_price_cents: int, quantity: int, tier_quantity: int | None = None) -> int`
+  - `PricingService.subtotal_cents(lines: list[OrderLine], products: dict[str, Product] | None = None) -> int`
+- `shoplite/orders.py`:
+  - `OrderService.checkout(cart_id: str) -> Order` passes catalog products to `PricingService.subtotal_cents`.

@@ -1,0 +1,12 @@
+id: refactor_pricing_strategy
+title: "Refactor pricing into an injectable PricingStrategy protocol"
+task_type: refactor
+category: pricing
+requires:
+  classes: [PricingService, OrderService, App]
+files_to_modify: [shoplite/pricing.py, shoplite/orders.py]
+new_files: []
+params:
+  strategy_name: {choices: [FlatPricing, StandardPricing]}
+  inject_via:    {choices: [constructor, setter]}
+expected_f2p_min: 6

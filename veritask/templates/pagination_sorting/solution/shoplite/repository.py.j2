@@ -1,0 +1,116 @@
+"""In-memory repository for ShopLite entities."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from shoplite.errors import InvalidPagination, NotFound
+from shoplite.models import Cart, Order, Product
+
+
+@dataclass
+class PageResult:
+    """Paginated slice of products with metadata."""
+
+    items: list[Product]
+    total: int
+    page: int
+    page_size: int
+    total_pages: int
+
+
+class InMemoryRepo:
+    """Deterministic in-memory store for products, carts, and orders."""
+
+    def __init__(self) -> None:
+        """Initialize empty entity collections and deterministic ID counters."""
+        self.products: dict[str, Product] = {}
+        self.carts: dict[str, Cart] = {}
+        self.orders: dict[str, Order] = {}
+        self._counters: dict[str, int] = {}
+
+    def add_product(self, p: Product) -> None:
+        """Store or replace a product in the catalog."""
+        self.products[p.id] = p
+
+    def get_product(self, product_id: str) -> Product:
+        """Return a product by ID or raise NotFound."""
+        if product_id not in self.products:
+            raise NotFound(f"Product '{product_id}' not found")
+        return self.products[product_id]
+
+    def list_products(self) -> list[Product]:
+        """Return all products in insertion order."""
+        return list(self.products.values())
+
+    def list_products_page(
+        self,
+        page: int = 1,
+        page_size: int | None = None,
+        sort_by: str = "{{ sort_by }}",
+        order: str = "asc",
+    ) -> PageResult:
+        """Return a sorted, paginated slice of products."""
+        effective_size = {{ default_page_size }} if page_size is None else page_size
+        if page < 1:
+            raise InvalidPagination(f"Page must be >= 1, got {page}")
+        if effective_size < 1:
+            raise InvalidPagination(f"Page size must be >= 1, got {effective_size}")
+        if sort_by not in {"price", "name", "stock"}:
+            raise InvalidPagination(f"Invalid sort_by: {sort_by}")
+        if order not in {"asc", "desc"}:
+            raise InvalidPagination(f"Invalid order: {order}")
+
+        effective_size = min(effective_size, {{ max_page_size }})
+
+        items = list(self.products.values())
+        {% if tie_breaker == "name" %}
+        items.sort(key=lambda p: p.name)
+        {% else %}
+        items.sort(key=lambda p: p.id)
+        {% endif %}
+
+        if sort_by == "price":
+            items.sort(key=lambda p: p.price_cents, reverse=(order == "desc"))
+        elif sort_by == "name":
+            items.sort(key=lambda p: p.name, reverse=(order == "desc"))
+        else:
+            items.sort(key=lambda p: p.stock, reverse=(order == "desc"))
+
+        total = len(items)
+        total_pages = (total + effective_size - 1) // effective_size if total > 0 else 0
+        start = (page - 1) * effective_size
+        end = start + effective_size
+        return PageResult(
+            items=items[start:end],
+            total=total,
+            page=page,
+            page_size=effective_size,
+            total_pages=total_pages,
+        )
+
+    def save_cart(self, c: Cart) -> None:
+        """Persist a cart instance."""
+        self.carts[c.id] = c
+
+    def get_cart(self, cart_id: str) -> Cart:
+        """Return a cart by ID or raise NotFound."""
+        if cart_id not in self.carts:
+            raise NotFound(f"Cart '{cart_id}' not found")
+        return self.carts[cart_id]
+
+    def save_order(self, o: Order) -> None:
+        """Persist an order instance."""
+        self.orders[o.id] = o
+
+    def get_order(self, order_id: str) -> Order:
+        """Return an order by ID or raise NotFound."""
+        if order_id not in self.orders:
+            raise NotFound(f"Order '{order_id}' not found")
+        return self.orders[order_id]
+
+    def next_id(self, prefix: str) -> str:
+        """Generate a deterministic counter-based identifier like 'cart-1'."""
+        count = self._counters.get(prefix, 0) + 1
+        self._counters[prefix] = count
+        return f"{prefix}-{count}"

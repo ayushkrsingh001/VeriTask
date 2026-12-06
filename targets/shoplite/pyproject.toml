@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "shoplite"
+version = "0.1.0"
+description = "Minimal in-memory e-commerce library target for VeriTask."
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "req(id): requirement identifier covered by a test",
+]

@@ -1,0 +1,11 @@
+- REQ-1: `OrderService.cancel(order_id)` cancels an existing order, setting `order.status = "CANCELLED"` and returning the updated `Order`.
+- REQ-2: Cancelling a non-existent `order_id` raises `NotFound`.
+- REQ-3: {% if restock == "full" %}All order lines have their reserved quantities restocked into inventory via `InventoryService.release`.{% else %}Non-perishable items are restocked into inventory, while perishable items in category `"food"` are NOT restocked.{% endif %}
+- REQ-4: Cancellation is only permitted within {{ window_minutes }} minute(s) of `order.created_at` (using the injected `Clock`); attempting to cancel strictly after the window raises `CancellationError("expired_window")` without changing stock or status.
+- REQ-5: Cancelling an already-cancelled order {% if idempotent %}is idempotent: it returns the cancelled `Order` without restocking inventory a second time{% else %}raises `CancellationError("already_cancelled")` without restocking inventory a second time{% endif %}.
+- REQ-6: Cancelling one order never alters the status of other placed orders.
+<!-- CONTRACT -->
+- `shoplite/errors.py`:
+  - `CancellationError(ShopError)` — `__init__(self, reason: str)` storing `self.reason` in `{"expired_window", "already_cancelled"}`.
+- `shoplite/orders.py`:
+  - `OrderService.cancel(order_id: str) -> Order`

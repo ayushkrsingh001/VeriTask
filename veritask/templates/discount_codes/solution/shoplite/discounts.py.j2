@@ -1,0 +1,99 @@
+"""Discount code management and validation service."""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from datetime import datetime
+
+from shoplite.clock import Clock
+from shoplite.errors import InvalidDiscount
+from shoplite.repository import InMemoryRepo
+
+
+@dataclass
+class DiscountCode:
+    """Represents a configured promotional discount code."""
+
+    code: str
+    kind: str
+    value: int
+    min_subtotal_cents: int
+    max_uses: int | None
+    expires_at: datetime | None
+
+
+class DiscountService:
+    """Creates, validates, and tracks usage of discount codes."""
+
+    def __init__(self, repo: InMemoryRepo, clock: Clock) -> None:
+        """Initialize DiscountService with repository and deterministic clock."""
+        self._repo = repo
+        self._clock = clock
+
+    def _normalize_key(self, code: str) -> str:
+        {% if case_sensitive %}
+        return code
+        {% else %}
+        return code.lower()
+        {% endif %}
+
+    def create_code(
+        self,
+        code: str,
+        kind: str,
+        value: int,
+        min_subtotal_cents: int | None = None,
+        max_uses: int | None = None,
+        expires_at: datetime | None = None,
+    ) -> None:
+        """Register a discount code in the repository."""
+        key = self._normalize_key(code)
+        effective_min = min_subtotal_cents if min_subtotal_cents is not None else {{ min_subtotal }}
+        effective_max_uses = (
+            max_uses
+            if max_uses is not None
+            else {{ max_uses if max_uses is not none else "None" }}
+        )
+        self._repo.discount_codes[key] = DiscountCode(
+            code=key,
+            kind=kind,
+            value=value,
+            min_subtotal_cents=effective_min,
+            max_uses=effective_max_uses,
+            expires_at=expires_at,
+        )
+        self._repo.uses.setdefault(key, 0)
+
+    def validate_and_price(self, code: str, subtotal_cents: int) -> tuple[int, DiscountCode]:
+        """Validate a code against rules and return (discount_cents, code_obj)."""
+        key = self._normalize_key(code)
+        code_obj = self._repo.discount_codes.get(key)
+        if code_obj is None:
+            raise InvalidDiscount("unknown")
+
+        {% if has_expiry %}
+        if code_obj.expires_at is not None and self._clock.now() >= code_obj.expires_at:
+            raise InvalidDiscount("expired")
+        {% endif %}
+
+        if code_obj.max_uses is not None and self._repo.uses[key] >= code_obj.max_uses:
+            raise InvalidDiscount("exhausted")
+
+        if subtotal_cents < code_obj.min_subtotal_cents:
+            raise InvalidDiscount("min_subtotal")
+
+        if code_obj.kind == "percent":
+            {% if rounding == "half_up" %}
+            raw_discount = (subtotal_cents * code_obj.value + 50) // 100
+            {% else %}
+            raw_discount = (subtotal_cents * code_obj.value) // 100
+            {% endif %}
+        else:
+            raw_discount = code_obj.value
+
+        discount_cents = min(raw_discount, subtotal_cents)
+        return discount_cents, code_obj
+
+    def consume(self, code_obj: DiscountCode) -> None:
+        """Increment usage counter after a successful checkout."""
+        self._repo.uses[code_obj.code] += 1

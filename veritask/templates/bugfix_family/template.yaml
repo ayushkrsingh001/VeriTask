@@ -1,0 +1,18 @@
+id: bugfix_family
+title: "Fix injected defect in ShopLite"
+task_type: bugfix
+category: varies
+requires:
+  classes: [CartService, InventoryService, OrderService]
+files_to_modify: []
+new_files: []
+params:
+  bug_id:
+    choices:
+      - merge_qty_overwrite
+      - release_off_by_one
+      - stock_boundary
+      - remove_wrong_item
+      - subtotal_ignores_qty
+      - checkout_partial_reserve
+expected_f2p_min: 3
