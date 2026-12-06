@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" width="100%" role="img" aria-label="VeriTask System Architecture Diagram">
+  <defs>
+    <linearGradient id="archBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="100%" stop-color="#EEF2FF"/>
+    </linearGradient>
+    <linearGradient id="flowGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6366F1"/>
+      <stop offset="50%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#10B981"/>
+    </linearGradient>
+    <filter id="cardShadow" x="-10%" y="-10%" width="120%" height="125%">
+      <feDropShadow dx="0" dy="6" stdDeviation="8" flood-color="#0F172A" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <rect x="6" y="6" width="1188" height="418" rx="22" fill="url(#archBg)" stroke="#CBD5E1" stroke-width="1.5"/>
+  <text x="36" y="44" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#0F172A">VeriTask End-to-End Architecture &amp; Data Flow</text>
+  <text x="36" y="68" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13.5" fill="#64748B">Deterministic Generation → Isolated Sandbox Validation (G1–G8) → Solver Evaluation → Evidence &amp; Studio</text>
+
+  <!-- Animated Connector Lines (Top Row) -->
+  <g fill="none" stroke="#CBD5E1" stroke-width="2.5">
+    <line x1="210" y1="150" x2="258" y2="150"/>
+    <line x1="450" y1="150" x2="498" y2="150"/>
+    <line x1="690" y1="150" x2="738" y2="150"/>
+    <line x1="930" y1="150" x2="978" y2="150"/>
+  </g>
+  <g fill="none" stroke="url(#flowGrad)" stroke-width="3" stroke-dasharray="12 18" stroke-linecap="round">
+    <line x1="210" y1="150" x2="258" y2="150"><animate attributeName="stroke-dashoffset" from="30" to="0" dur="1.4s" repeatCount="indefinite"/></line>
+    <line x1="450" y1="150" x2="498" y2="150"><animate attributeName="stroke-dashoffset" from="30" to="0" dur="1.4s" repeatCount="indefinite"/></line>
+    <line x1="690" y1="150" x2="738" y2="150"><animate attributeName="stroke-dashoffset" from="30" to="0" dur="1.4s" repeatCount="indefinite"/></line>
+    <line x1="930" y1="150" x2="978" y2="150"><animate attributeName="stroke-dashoffset" from="30" to="0" dur="1.4s" repeatCount="indefinite"/></line>
+  </g>
+
+  <!-- Connector down from Materialize to Validate -->
+  <path d="M 1072,202 L 1072,238 L 130,238 L 130,268" fill="none" stroke="#CBD5E1" stroke-width="2.5"/>
+  <path d="M 1072,202 L 1072,238 L 130,238 L 130,268" fill="none" stroke="url(#flowGrad)" stroke-width="3" stroke-dasharray="16 24">
+    <animate attributeName="stroke-dashoffset" from="80" to="0" dur="2.2s" repeatCount="indefinite"/>
+  </path>
+
+  <!-- Animated Connector Lines (Bottom Row) -->
+  <g fill="none" stroke="#CBD5E1" stroke-width="2.5">
+    <line x1="418" y1="328" x2="468" y2="328"/>
+    <line x1="772" y1="328" x2="822" y2="328"/>
+  </g>
+  <g fill="none" stroke="url(#flowGrad)" stroke-width="3" stroke-dasharray="12 18" stroke-linecap="round">
+    <line x1="418" y1="328" x2="468" y2="328"><animate attributeName="stroke-dashoffset" from="30" to="0" dur="1.4s" repeatCount="indefinite"/></line>
+    <line x1="772" y1="328" x2="822" y2="328"><animate attributeName="stroke-dashoffset" from="30" to="0" dur="1.4s" repeatCount="indefinite"/></line>
+  </g>
+
+  <!-- Top Row Cards -->
+  <g font-family="Segoe UI, Inter, system-ui, sans-serif" filter="url(#cardShadow)">
+    <!-- Input Repo -->
+    <rect x="30" y="98" width="180" height="104" rx="14" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1.5"/>
+    <rect x="30" y="98" width="180" height="5" rx="2" fill="#64748B"/>
+    <text x="46" y="128" font-size="14" font-weight="700" fill="#0F172A">Target Codebase</text>
+    <text x="46" y="150" font-size="12" fill="#475569">ShopLite (10 modules)</text>
+    <text x="46" y="168" font-size="12" fill="#475569">35 baseline pytest tests</text>
+    <text x="46" y="186" font-size="11.5" fill="#6366F1" font-weight="600">Any Python repo via --target</text>
+
+    <!-- 1. Analyze -->
+    <rect x="258" y="98" width="192" height="104" rx="14" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.5"/>
+    <rect x="258" y="98" width="192" height="5" rx="2" fill="#6366F1"/>
+    <text x="274" y="128" font-size="14" font-weight="700" fill="#312E81">1. Analyze (AST)</text>
+    <text x="274" y="150" font-size="12" fill="#475569">Classes, signatures, imports</text>
+    <text x="274" y="168" font-size="12" fill="#475569">pytest --collect-only IDs</text>
+    <text x="274" y="186" font-size="11.5" fill="#6366F1" font-weight="600">veritask/analyzer.py</text>
+
+    <!-- 2. Propose -->
+    <rect x="498" y="98" width="192" height="104" rx="14" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="1.5"/>
+    <rect x="498" y="98" width="192" height="5" rx="2" fill="#8B5CF6"/>
+    <text x="514" y="128" font-size="14" font-weight="700" fill="#4C1D95">2. Propose (Seeded)</text>
+    <text x="514" y="150" font-size="12" fill="#475569">Match template requires:</text>
+    <text x="514" y="168" font-size="12" fill="#475569">Round-robin + dedup RNG</text>
+    <text x="514" y="186" font-size="11.5" fill="#8B5CF6" font-weight="600">veritask/proposer.py</text>
+
+    <!-- 3. Specify -->
+    <rect x="738" y="98" width="192" height="104" rx="14" fill="#FFFFFF" stroke="#A5F3FC" stroke-width="1.5"/>
+    <rect x="738" y="98" width="192" height="5" rx="2" fill="#06B6D4"/>
+    <text x="754" y="128" font-size="14" font-weight="700" fill="#164E63">3. Specify (Jinja2)</text>
+    <text x="754" y="150" font-size="12" fill="#475569">Render REQ-1..REQ-n</text>
+    <text x="754" y="168" font-size="12" fill="#475569">Extract Interface Contract</text>
+    <text x="754" y="186" font-size="11.5" fill="#0891B2" font-weight="600">veritask/specifier.py</text>
+
+    <!-- 4. Materialize -->
+    <rect x="978" y="98" width="190" height="104" rx="14" fill="#FFFFFF" stroke="#C7D2FE" stroke-width="1.5"/>
+    <rect x="978" y="98" width="190" height="5" rx="2" fill="#4F46E5"/>
+    <text x="994" y="128" font-size="14" font-weight="700" fill="#1E1B4B">4. Materialize</text>
+    <text x="994" y="150" font-size="12" fill="#475569">base_repo (+bug inject)</text>
+    <text x="994" y="168" font-size="12" fill="#475569">reference.patch + tests</text>
+    <text x="994" y="186" font-size="11.5" fill="#4F46E5" font-weight="600">veritask/materializer.py</text>
+  </g>
+
+  <!-- Bottom Row Cards -->
+  <g font-family="Segoe UI, Inter, system-ui, sans-serif" filter="url(#cardShadow)">
+    <!-- 5. Validate -->
+    <rect x="30" y="268" width="388" height="128" rx="14" fill="#FFFFFF" stroke="#A7F3D0" stroke-width="1.5"/>
+    <rect x="30" y="268" width="388" height="5" rx="2" fill="#10B981"/>
+    <text x="48" y="298" font-size="15" font-weight="700" fill="#065F46">5. Validate in Isolated Sandbox (Gates G1–G8)</text>
+    <text x="48" y="321" font-size="12" fill="#334155">G1 Baseline Green • G2 Fail-Before • G3 Pass-After • G4 5× Flake (0.00)</text>
+    <text x="48" y="341" font-size="12" fill="#334155">G5 REQ Coverage • G6 AST Mutation (&gt;=70%) • G7 Non-Trivial • G8 No Leak</text>
+    <text x="48" y="365" font-size="11.5" fill="#059669" font-weight="600">Accepted → output/tasks/  |  Rejected → output/rejected/</text>
+    <text x="48" y="383" font-size="11" fill="#64748B">veritask/validator.py • veritask/mutation.py • veritask/sandbox.py</text>
+
+    <!-- 6. Evaluate -->
+    <rect x="468" y="268" width="304" height="128" rx="14" fill="#FFFFFF" stroke="#BAE6FD" stroke-width="1.5"/>
+    <rect x="468" y="268" width="304" height="5" rx="2" fill="#0EA5E9"/>
+    <text x="486" y="298" font-size="15" font-weight="700" fill="#0C4A6E">6. Evaluate Solvers</text>
+    <text x="486" y="321" font-size="12" fill="#334155">NoopSolver: 0/12 resolved (0.0%)</text>
+    <text x="486" y="341" font-size="12" fill="#334155">ReferenceSolver: 12/12 resolved (100.0%)</text>
+    <text x="486" y="365" font-size="11.5" fill="#0284C7" font-weight="600">Pluggable Solver Protocol (eval_&lt;name&gt;.json)</text>
+    <text x="486" y="383" font-size="11" fill="#64748B">veritask/evaluator.py • veritask/solvers/</text>
+
+    <!-- 7. Report & Studio -->
+    <rect x="822" y="268" width="346" height="128" rx="14" fill="#FFFFFF" stroke="#DDD6FE" stroke-width="1.5"/>
+    <rect x="822" y="268" width="346" height="5" rx="2" fill="#8B5CF6"/>
+    <text x="840" y="298" font-size="15" font-weight="700" fill="#4C1D95">7. Report &amp; Light Glass Studio</text>
+    <text x="840" y="321" font-size="12" fill="#334155">TF-IDF Similarity (0.1721) • Jaccard (0.8210)</text>
+    <text x="840" y="341" font-size="12" fill="#334155">100% Same-Seed Repeatability • Sabotage Self-Test</text>
+    <text x="840" y="365" font-size="11.5" fill="#7C3AED" font-weight="600">report.md + 4 PNG Charts + 7-Page Streamlit UI</text>
+    <text x="840" y="383" font-size="11" fill="#64748B">veritask/metrics.py • veritask/reporter.py • dashboard/app.py</text>
+  </g>
+</svg>
