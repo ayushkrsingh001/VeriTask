@@ -1,0 +1,116 @@
+{
+  "task_id": "b368d96c3efc",
+  "template_id": "discount_codes",
+  "task_type": "feature",
+  "title": "Add discount code support to checkout",
+  "category": "pricing",
+  "params": {
+    "case_sensitive": true,
+    "has_expiry": true,
+    "kind": "percent",
+    "max_uses": 3,
+    "min_subtotal": 0,
+    "rounding": "floor",
+    "value_fixed": null,
+    "value_percent": 20
+  },
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Shop admins can create a discount code via `app.discounts.create_code(...)`."
+    },
+    {
+      "id": "REQ-2",
+      "text": "`OrderService.checkout(cart_id, discount_code=None)` accepts an optional `discount_code`; when omitted or `None`, behavior is identical to baseline (`discount_cents` is 0)."
+    },
+    {
+      "id": "REQ-3",
+      "text": "A percent code of 20% reduces the subtotal by floor(subtotal * 20 / 100) cents, stored in `Order.discount_cents`, with `Order.total_cents = subtotal - discount + tax` (`tax_cents` stays 0)."
+    },
+    {
+      "id": "REQ-4",
+      "text": "Discount code lookup is case-sensitive."
+    },
+    {
+      "id": "REQ-5",
+      "text": "Looking up an unknown discount code raises `InvalidDiscount(\"unknown\")`."
+    },
+    {
+      "id": "REQ-6",
+      "text": "The discount amount never exceeds the cart subtotal (`Order.total_cents` is never negative)."
+    },
+    {
+      "id": "REQ-7",
+      "text": "If checkout fails for any reason (invalid code or `OutOfStock`), no inventory stock is reserved and no discount use is consumed."
+    },
+    {
+      "id": "REQ-9",
+      "text": "A discount code may be used at most 3 time(s) across successful orders; further attempts raise `InvalidDiscount(\"exhausted\")`. Failed checkouts do not consume a use."
+    },
+    {
+      "id": "REQ-10",
+      "text": "Expired codes (`clock.now() >= expires_at` using the injected `Clock`) raise `InvalidDiscount(\"expired\")`."
+    }
+  ],
+  "interface_contract": "- `shoplite/errors.py`:\n  - `InvalidDiscount(ShopError)` — `__init__(self, reason: str)` storing `self.reason` in `{\"unknown\", \"expired\", \"exhausted\", \"min_subtotal\"}`.\n- `shoplite/discounts.py`:\n  - `DiscountService(repo, clock)`\n  - `DiscountService.create_code(code: str, kind: str, value: int, min_subtotal_cents: int = ..., max_uses: int | None = None, expires_at: datetime | None = None) -> None`\n- `shoplite/app.py`:\n  - `App` gains attribute `discounts: DiscountService` wired in `build_app`.\n- `shoplite/orders.py`:\n  - `OrderService.checkout(cart_id: str, discount_code: str | None = None) -> Order`",
+  "files_to_modify": [
+    "shoplite/app.py",
+    "shoplite/discounts.py",
+    "shoplite/errors.py",
+    "shoplite/orders.py",
+    "shoplite/repository.py"
+  ],
+  "fail_to_pass": [
+    "hidden_tests/test_discount_codes.py::test_checkout_atomicity_on_out_of_stock",
+    "hidden_tests/test_discount_codes.py::test_checkout_without_discount_code_unchanged_public",
+    "hidden_tests/test_discount_codes.py::test_discount_case_sensitivity",
+    "hidden_tests/test_discount_codes.py::test_discount_happy_path_public",
+    "hidden_tests/test_discount_codes.py::test_discount_never_exceeds_subtotal",
+    "hidden_tests/test_discount_codes.py::test_expiry_boundary_with_clock",
+    "hidden_tests/test_discount_codes.py::test_explicit_min_subtotal_boundary",
+    "hidden_tests/test_discount_codes.py::test_max_uses_boundary_and_failed_checkout",
+    "hidden_tests/test_discount_codes.py::test_percent_rounding_edge_case",
+    "hidden_tests/test_discount_codes.py::test_unknown_discount_code_raises_public"
+  ],
+  "pass_to_pass": [
+    "tests/test_cart.py::test_add_item_distinct_products",
+    "tests/test_cart.py::test_add_item_merges_same_product",
+    "tests/test_cart.py::test_add_item_negative_quantity_raises",
+    "tests/test_cart.py::test_add_item_single_product",
+    "tests/test_cart.py::test_add_item_unknown_cart_raises",
+    "tests/test_cart.py::test_add_item_unknown_product_raises",
+    "tests/test_cart.py::test_add_item_zero_quantity_raises",
+    "tests/test_cart.py::test_cart_subtotal_cents_multi_item",
+    "tests/test_cart.py::test_cart_subtotal_empty_is_zero",
+    "tests/test_cart.py::test_create_cart_assigns_deterministic_ids",
+    "tests/test_cart.py::test_list_products_preserves_insertion_order",
+    "tests/test_cart.py::test_remove_item_absent_raises",
+    "tests/test_cart.py::test_remove_item_removes_exact_product",
+    "tests/test_inventory.py::test_available_returns_stock",
+    "tests/test_inventory.py::test_available_unknown_product_raises",
+    "tests/test_inventory.py::test_release_full_quantity",
+    "tests/test_inventory.py::test_release_invalid_quantity_raises",
+    "tests/test_inventory.py::test_release_restores_stock",
+    "tests/test_inventory.py::test_reserve_decrements_stock",
+    "tests/test_inventory.py::test_reserve_exact_stock_reaches_zero",
+    "tests/test_inventory.py::test_reserve_exceeding_stock_raises_out_of_stock",
+    "tests/test_inventory.py::test_reserve_invalid_quantity_raises",
+    "tests/test_orders.py::test_checkout_creates_placed_order",
+    "tests/test_orders.py::test_checkout_empty_cart_raises",
+    "tests/test_orders.py::test_checkout_out_of_stock_is_atomic",
+    "tests/test_orders.py::test_checkout_reserves_inventory",
+    "tests/test_orders.py::test_checkout_unknown_cart_raises",
+    "tests/test_orders.py::test_checkout_uses_injected_clock",
+    "tests/test_orders.py::test_get_order_returns_saved_order",
+    "tests/test_orders.py::test_get_unknown_order_raises",
+    "tests/test_pricing.py::test_clock_deterministic_initial_and_advance",
+    "tests/test_pricing.py::test_line_total_cents_multiple_units",
+    "tests/test_pricing.py::test_line_total_cents_single_unit",
+    "tests/test_pricing.py::test_subtotal_cents_empty_lines",
+    "tests/test_pricing.py::test_subtotal_cents_multiple_lines"
+  ],
+  "difficulty": "hard",
+  "difficulty_score": 14.0,
+  "seed": 42,
+  "generator": "template"
+}

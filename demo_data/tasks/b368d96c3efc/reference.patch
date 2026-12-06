@@ -1,0 +1,236 @@
+diff --git a/shoplite/app.py b/shoplite/app.py
+--- a/shoplite/app.py
++++ b/shoplite/app.py
+@@ -6,6 +6,7 @@
+ 
+ from shoplite.cart import CartService
+ from shoplite.clock import Clock
++from shoplite.discounts import DiscountService
+ from shoplite.inventory import InventoryService
+ from shoplite.orders import OrderService
+ from shoplite.pricing import PricingService
+@@ -22,6 +23,7 @@
+     inventory: InventoryService
+     pricing: PricingService
+     orders: OrderService
++    discounts: DiscountService
+ 
+ 
+ def build_app(clock: Clock | None = None) -> App:
+@@ -31,7 +33,8 @@
+     inventory = InventoryService(repo)
+     pricing = PricingService()
+     cart = CartService(repo)
+-    orders = OrderService(repo, inventory, pricing, clk)
++    discounts = DiscountService(repo, clk)
++    orders = OrderService(repo, inventory, pricing, clk, discounts=discounts)
+     return App(
+         repo=repo,
+         clock=clk,
+@@ -39,4 +42,5 @@
+         inventory=inventory,
+         pricing=pricing,
+         orders=orders,
++        discounts=discounts,
+     )
+diff --git a/shoplite/discounts.py b/shoplite/discounts.py
+--- /dev/null
++++ b/shoplite/discounts.py
+@@ -0,0 +1,89 @@
++"""Discount code management and validation service."""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++from datetime import datetime
++
++from shoplite.clock import Clock
++from shoplite.errors import InvalidDiscount
++from shoplite.repository import InMemoryRepo
++
++
++@dataclass
++class DiscountCode:
++    """Represents a configured promotional discount code."""
++
++    code: str
++    kind: str
++    value: int
++    min_subtotal_cents: int
++    max_uses: int | None
++    expires_at: datetime | None
++
++
++class DiscountService:
++    """Creates, validates, and tracks usage of discount codes."""
++
++    def __init__(self, repo: InMemoryRepo, clock: Clock) -> None:
++        """Initialize DiscountService with repository and deterministic clock."""
++        self._repo = repo
++        self._clock = clock
++
++    def _normalize_key(self, code: str) -> str:
++        return code
++
++    def create_code(
++        self,
++        code: str,
++        kind: str,
++        value: int,
++        min_subtotal_cents: int | None = None,
++        max_uses: int | None = None,
++        expires_at: datetime | None = None,
++    ) -> None:
++        """Register a discount code in the repository."""
++        key = self._normalize_key(code)
++        effective_min = min_subtotal_cents if min_subtotal_cents is not None else 0
++        effective_max_uses = (
++            max_uses
++            if max_uses is not None
++            else 3
++        )
++        self._repo.discount_codes[key] = DiscountCode(
++            code=key,
++            kind=kind,
++            value=value,
++            min_subtotal_cents=effective_min,
++            max_uses=effective_max_uses,
++            expires_at=expires_at,
++        )
++        self._repo.uses.setdefault(key, 0)
++
++    def validate_and_price(self, code: str, subtotal_cents: int) -> tuple[int, DiscountCode]:
++        """Validate a code against rules and return (discount_cents, code_obj)."""
++        key = self._normalize_key(code)
++        code_obj = self._repo.discount_codes.get(key)
++        if code_obj is None:
++            raise InvalidDiscount("unknown")
++
++        if code_obj.expires_at is not None and self._clock.now() >= code_obj.expires_at:
++            raise InvalidDiscount("expired")
++
++        if code_obj.max_uses is not None and self._repo.uses[key] >= code_obj.max_uses:
++            raise InvalidDiscount("exhausted")
++
++        if subtotal_cents < code_obj.min_subtotal_cents:
++            raise InvalidDiscount("min_subtotal")
++
++        if code_obj.kind == "percent":
++            raw_discount = (subtotal_cents * code_obj.value) // 100
++        else:
++            raw_discount = code_obj.value
++
++        discount_cents = min(raw_discount, subtotal_cents)
++        return discount_cents, code_obj
++
++    def consume(self, code_obj: DiscountCode) -> None:
++        """Increment usage counter after a successful checkout."""
++        self._repo.uses[code_obj.code] += 1
+diff --git a/shoplite/errors.py b/shoplite/errors.py
+--- a/shoplite/errors.py
++++ b/shoplite/errors.py
+@@ -19,3 +19,12 @@
+ 
+ class EmptyCart(ShopError):
+     """Raised when attempting to check out an empty cart."""
++
++
++class InvalidDiscount(ShopError):
++    """Raised when a discount code cannot be applied."""
++
++    def __init__(self, reason: str) -> None:
++        """Initialize with a machine-readable rejection reason."""
++        self.reason = reason
++        super().__init__(f"Invalid discount code: {reason}")
+diff --git a/shoplite/orders.py b/shoplite/orders.py
+--- a/shoplite/orders.py
++++ b/shoplite/orders.py
+@@ -3,6 +3,7 @@
+ from __future__ import annotations
+ 
+ from shoplite.clock import Clock
++from shoplite.discounts import DiscountCode, DiscountService
+ from shoplite.errors import EmptyCart
+ from shoplite.inventory import InventoryService
+ from shoplite.models import Order, OrderLine
+@@ -19,15 +20,17 @@
+         inventory: InventoryService,
+         pricing: PricingService,
+         clock: Clock,
++        discounts: DiscountService | None = None,
+     ) -> None:
+         """Initialize OrderService with required collaborators."""
+         self._repo = repo
+         self._inventory = inventory
+         self._pricing = pricing
+         self._clock = clock
++        self._discounts = discounts if discounts is not None else DiscountService(repo, clock)
+ 
+-    def checkout(self, cart_id: str) -> Order:
+-        """Convert a non-empty cart into a placed Order, reserving stock atomically."""
++    def checkout(self, cart_id: str, discount_code: str | None = None) -> Order:
++        """Convert a non-empty cart into a placed Order, applying optional discount."""
+         cart = self._repo.get_cart(cart_id)
+         if not cart.items:
+             raise EmptyCart(f"Cart '{cart_id}' is empty")
+@@ -45,6 +48,11 @@
+ 
+         subtotal = self._pricing.subtotal_cents(lines)
+ 
++        discount_cents = 0
++        code_obj: DiscountCode | None = None
++        if discount_code is not None:
++            discount_cents, code_obj = self._discounts.validate_and_price(discount_code, subtotal)
++
+         reserved: list[tuple[str, int]] = []
+         try:
+             for line in lines:
+@@ -55,14 +63,18 @@
+                 self._inventory.release(prod_id, qty)
+             raise
+ 
++        if code_obj is not None:
++            self._discounts.consume(code_obj)
++
++        total_cents = subtotal - discount_cents
+         order = Order(
+             id=self._repo.next_id("order"),
+             cart_id=cart.id,
+             lines=lines,
+             subtotal_cents=subtotal,
+-            discount_cents=0,
++            discount_cents=discount_cents,
+             tax_cents=0,
+-            total_cents=subtotal,
++            total_cents=total_cents,
+             status="PLACED",
+             created_at=self._clock.now(),
+         )
+diff --git a/shoplite/repository.py b/shoplite/repository.py
+--- a/shoplite/repository.py
++++ b/shoplite/repository.py
+@@ -1,19 +1,23 @@
+ """In-memory repository for ShopLite entities."""
+ 
+ from __future__ import annotations
++
++from typing import Any
+ 
+ from shoplite.errors import NotFound
+ from shoplite.models import Cart, Order, Product
+ 
+ 
+ class InMemoryRepo:
+-    """Deterministic in-memory store for products, carts, and orders."""
++    """Deterministic in-memory store for products, carts, orders, and discounts."""
+ 
+     def __init__(self) -> None:
+         """Initialize empty entity collections and deterministic ID counters."""
+         self.products: dict[str, Product] = {}
+         self.carts: dict[str, Cart] = {}
+         self.orders: dict[str, Order] = {}
++        self.discount_codes: dict[str, Any] = {}
++        self.uses: dict[str, int] = {}
+         self._counters: dict[str, int] = {}
+ 
+     def add_product(self, p: Product) -> None:

@@ -25,9 +25,15 @@ from styles import (  # noqa: E402
 )
 
 OUTPUT_DIR = Path("output")
-TASKS_DIR = OUTPUT_DIR / "tasks"
-REJECTED_DIR = OUTPUT_DIR / "rejected"
-REPORTS_DIR = OUTPUT_DIR / "reports"
+DEMO_DATA_DIR = Path("demo_data")
+_ACTIVE_ROOT = (
+    OUTPUT_DIR
+    if (OUTPUT_DIR / "tasks").exists() or (OUTPUT_DIR / "reports" / "summary.json").exists()
+    else (DEMO_DATA_DIR if DEMO_DATA_DIR.exists() else OUTPUT_DIR)
+)
+TASKS_DIR = _ACTIVE_ROOT / "tasks"
+REJECTED_DIR = _ACTIVE_ROOT / "rejected"
+REPORTS_DIR = _ACTIVE_ROOT / "reports"
 SUMMARY_FILE = REPORTS_DIR / "summary.json"
 
 st.set_page_config(
@@ -142,6 +148,8 @@ def main() -> None:
             st.markdown(
                 f":green-badge[{accepted_n} Accepted] &nbsp; :blue-badge[{len(profile_files)} Profiles]"
             )
+            if _ACTIVE_ROOT == DEMO_DATA_DIR:
+                st.caption("Source: bundled `demo_data/` snapshot")
             if st.button("Refresh data", icon=":material/refresh:", width="stretch"):
                 st.cache_data.clear()
                 st.toast("Dashboard data refreshed", icon=":material/check_circle:")

@@ -1,0 +1,520 @@
+{
+  "target_path": "D:/InnoData Hackathon/targets/shoplite",
+  "base_hash": "75dce5dcef7722655825e1686873752ec2dc230394a51a0e60540568dc4d037a",
+  "modules": [
+    {
+      "path": "shoplite/__init__.py",
+      "module_name": "shoplite",
+      "loc": 22,
+      "classes": [],
+      "functions": [],
+      "imports": [
+        "shoplite.app",
+        "shoplite.clock",
+        "shoplite.errors",
+        "shoplite.models"
+      ]
+    },
+    {
+      "path": "shoplite/app.py",
+      "module_name": "shoplite.app",
+      "loc": 42,
+      "classes": [
+        {
+          "name": "App",
+          "methods": [],
+          "lineno": 16
+        }
+      ],
+      "functions": [
+        {
+          "name": "build_app",
+          "signature": "def build_app(clock: Clock | None = None) -> App",
+          "lineno": 27
+        }
+      ],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "shoplite.cart",
+        "shoplite.clock",
+        "shoplite.inventory",
+        "shoplite.orders",
+        "shoplite.pricing",
+        "shoplite.repository"
+      ]
+    },
+    {
+      "path": "shoplite/cart.py",
+      "module_name": "shoplite.cart",
+      "loc": 52,
+      "classes": [
+        {
+          "name": "CartService",
+          "methods": [
+            {
+              "name": "__init__",
+              "signature": "def __init__(self, repo: InMemoryRepo) -> None",
+              "lineno": 13
+            },
+            {
+              "name": "create_cart",
+              "signature": "def create_cart(self) -> Cart",
+              "lineno": 17
+            },
+            {
+              "name": "add_item",
+              "signature": "def add_item(self, cart_id: str, product_id: str, quantity: int) -> Cart",
+              "lineno": 23
+            },
+            {
+              "name": "remove_item",
+              "signature": "def remove_item(self, cart_id: str, product_id: str) -> Cart",
+              "lineno": 36
+            },
+            {
+              "name": "subtotal_cents",
+              "signature": "def subtotal_cents(self, cart_id: str) -> int",
+              "lineno": 45
+            }
+          ],
+          "lineno": 10
+        }
+      ],
+      "functions": [],
+      "imports": [
+        "__future__",
+        "shoplite.errors",
+        "shoplite.models",
+        "shoplite.repository"
+      ]
+    },
+    {
+      "path": "shoplite/clock.py",
+      "module_name": "shoplite.clock",
+      "loc": 21,
+      "classes": [
+        {
+          "name": "Clock",
+          "methods": [
+            {
+              "name": "__init__",
+              "signature": "def __init__(self, now: datetime | None = None) -> None",
+              "lineno": 11
+            },
+            {
+              "name": "now",
+              "signature": "def now(self) -> datetime",
+              "lineno": 15
+            },
+            {
+              "name": "advance",
+              "signature": "def advance(self, **kwargs: int) -> None",
+              "lineno": 19
+            }
+          ],
+          "lineno": 8
+        }
+      ],
+      "functions": [],
+      "imports": [
+        "__future__",
+        "datetime"
+      ]
+    },
+    {
+      "path": "shoplite/errors.py",
+      "module_name": "shoplite.errors",
+      "loc": 21,
+      "classes": [
+        {
+          "name": "ShopError",
+          "methods": [],
+          "lineno": 4
+        },
+        {
+          "name": "NotFound",
+          "methods": [],
+          "lineno": 8
+        },
+        {
+          "name": "InvalidQuantity",
+          "methods": [],
+          "lineno": 12
+        },
+        {
+          "name": "OutOfStock",
+          "methods": [],
+          "lineno": 16
+        },
+        {
+          "name": "EmptyCart",
+          "methods": [],
+          "lineno": 20
+        }
+      ],
+      "functions": [],
+      "imports": []
+    },
+    {
+      "path": "shoplite/inventory.py",
+      "module_name": "shoplite.inventory",
+      "loc": 37,
+      "classes": [
+        {
+          "name": "InventoryService",
+          "methods": [
+            {
+              "name": "__init__",
+              "signature": "def __init__(self, repo: InMemoryRepo) -> None",
+              "lineno": 12
+            },
+            {
+              "name": "available",
+              "signature": "def available(self, product_id: str) -> int",
+              "lineno": 16
+            },
+            {
+              "name": "reserve",
+              "signature": "def reserve(self, product_id: str, quantity: int) -> None",
+              "lineno": 20
+            },
+            {
+              "name": "release",
+              "signature": "def release(self, product_id: str, quantity: int) -> None",
+              "lineno": 32
+            }
+          ],
+          "lineno": 9
+        }
+      ],
+      "functions": [],
+      "imports": [
+        "__future__",
+        "shoplite.errors",
+        "shoplite.repository"
+      ]
+    },
+    {
+      "path": "shoplite/models.py",
+      "module_name": "shoplite.models",
+      "loc": 57,
+      "classes": [
+        {
+          "name": "Product",
+          "methods": [],
+          "lineno": 10
+        },
+        {
+          "name": "CartItem",
+          "methods": [],
+          "lineno": 21
+        },
+        {
+          "name": "Cart",
+          "methods": [],
+          "lineno": 29
+        },
+        {
+          "name": "OrderLine",
+          "methods": [],
+          "lineno": 37
+        },
+        {
+          "name": "Order",
+          "methods": [],
+          "lineno": 46
+        }
+      ],
+      "functions": [],
+      "imports": [
+        "__future__",
+        "dataclasses",
+        "datetime"
+      ]
+    },
+    {
+      "path": "shoplite/orders.py",
+      "module_name": "shoplite.orders",
+      "loc": 74,
+      "classes": [
+        {
+          "name": "OrderService",
+          "methods": [
+            {
+              "name": "__init__",
+              "signature": "def __init__(self, repo: InMemoryRepo, inventory: InventoryService, pricing: PricingService, clock: Clock) -> None",
+              "lineno": 16
+            },
+            {
+              "name": "checkout",
+              "signature": "def checkout(self, cart_id: str) -> Order",
+              "lineno": 29
+            },
+            {
+              "name": "get",
+              "signature": "def get(self, order_id: str) -> Order",
+              "lineno": 72
+            }
+          ],
+          "lineno": 13
+        }
+      ],
+      "functions": [],
+      "imports": [
+        "__future__",
+        "shoplite.clock",
+        "shoplite.errors",
+        "shoplite.inventory",
+        "shoplite.models",
+        "shoplite.pricing",
+        "shoplite.repository"
+      ]
+    },
+    {
+      "path": "shoplite/pricing.py",
+      "module_name": "shoplite.pricing",
+      "loc": 17,
+      "classes": [
+        {
+          "name": "PricingService",
+          "methods": [
+            {
+              "name": "line_total_cents",
+              "signature": "def line_total_cents(self, unit_price_cents: int, quantity: int) -> int",
+              "lineno": 11
+            },
+            {
+              "name": "subtotal_cents",
+              "signature": "def subtotal_cents(self, lines: list[OrderLine]) -> int",
+              "lineno": 15
+            }
+          ],
+          "lineno": 8
+        }
+      ],
+      "functions": [],
+      "imports": [
+        "__future__",
+        "shoplite.models"
+      ]
+    },
+    {
+      "path": "shoplite/repository.py",
+      "module_name": "shoplite.repository",
+      "loc": 57,
+      "classes": [
+        {
+          "name": "InMemoryRepo",
+          "methods": [
+            {
+              "name": "__init__",
+              "signature": "def __init__(self) -> None",
+              "lineno": 12
+            },
+            {
+              "name": "add_product",
+              "signature": "def add_product(self, p: Product) -> None",
+              "lineno": 19
+            },
+            {
+              "name": "get_product",
+              "signature": "def get_product(self, product_id: str) -> Product",
+              "lineno": 23
+            },
+            {
+              "name": "list_products",
+              "signature": "def list_products(self) -> list[Product]",
+              "lineno": 29
+            },
+            {
+              "name": "save_cart",
+              "signature": "def save_cart(self, c: Cart) -> None",
+              "lineno": 33
+            },
+            {
+              "name": "get_cart",
+              "signature": "def get_cart(self, cart_id: str) -> Cart",
+              "lineno": 37
+            },
+            {
+              "name": "save_order",
+              "signature": "def save_order(self, o: Order) -> None",
+              "lineno": 43
+            },
+            {
+              "name": "get_order",
+              "signature": "def get_order(self, order_id: str) -> Order",
+              "lineno": 47
+            },
+            {
+              "name": "next_id",
+              "signature": "def next_id(self, prefix: str) -> str",
+              "lineno": 53
+            }
+          ],
+          "lineno": 9
+        }
+      ],
+      "functions": [],
+      "imports": [
+        "__future__",
+        "shoplite.errors",
+        "shoplite.models"
+      ]
+    }
+  ],
+  "total_loc": 400,
+  "num_tests": 35,
+  "test_node_ids": [
+    "tests/test_cart.py::test_add_item_distinct_products",
+    "tests/test_cart.py::test_add_item_merges_same_product",
+    "tests/test_cart.py::test_add_item_negative_quantity_raises",
+    "tests/test_cart.py::test_add_item_single_product",
+    "tests/test_cart.py::test_add_item_unknown_cart_raises",
+    "tests/test_cart.py::test_add_item_unknown_product_raises",
+    "tests/test_cart.py::test_add_item_zero_quantity_raises",
+    "tests/test_cart.py::test_cart_subtotal_cents_multi_item",
+    "tests/test_cart.py::test_cart_subtotal_empty_is_zero",
+    "tests/test_cart.py::test_create_cart_assigns_deterministic_ids",
+    "tests/test_cart.py::test_list_products_preserves_insertion_order",
+    "tests/test_cart.py::test_remove_item_absent_raises",
+    "tests/test_cart.py::test_remove_item_removes_exact_product",
+    "tests/test_inventory.py::test_available_returns_stock",
+    "tests/test_inventory.py::test_available_unknown_product_raises",
+    "tests/test_inventory.py::test_release_full_quantity",
+    "tests/test_inventory.py::test_release_invalid_quantity_raises",
+    "tests/test_inventory.py::test_release_restores_stock",
+    "tests/test_inventory.py::test_reserve_decrements_stock",
+    "tests/test_inventory.py::test_reserve_exact_stock_reaches_zero",
+    "tests/test_inventory.py::test_reserve_exceeding_stock_raises_out_of_stock",
+    "tests/test_inventory.py::test_reserve_invalid_quantity_raises",
+    "tests/test_orders.py::test_checkout_creates_placed_order",
+    "tests/test_orders.py::test_checkout_empty_cart_raises",
+    "tests/test_orders.py::test_checkout_out_of_stock_is_atomic",
+    "tests/test_orders.py::test_checkout_reserves_inventory",
+    "tests/test_orders.py::test_checkout_unknown_cart_raises",
+    "tests/test_orders.py::test_checkout_uses_injected_clock",
+    "tests/test_orders.py::test_get_order_returns_saved_order",
+    "tests/test_orders.py::test_get_unknown_order_raises",
+    "tests/test_pricing.py::test_clock_deterministic_initial_and_advance",
+    "tests/test_pricing.py::test_line_total_cents_multiple_units",
+    "tests/test_pricing.py::test_line_total_cents_single_unit",
+    "tests/test_pricing.py::test_subtotal_cents_empty_lines",
+    "tests/test_pricing.py::test_subtotal_cents_multiple_lines"
+  ],
+  "import_graph": {
+    "shoplite": [
+      "shoplite.app",
+      "shoplite.clock",
+      "shoplite.errors",
+      "shoplite.models"
+    ],
+    "shoplite.app": [
+      "__future__",
+      "dataclasses",
+      "shoplite.cart",
+      "shoplite.clock",
+      "shoplite.inventory",
+      "shoplite.orders",
+      "shoplite.pricing",
+      "shoplite.repository"
+    ],
+    "shoplite.cart": [
+      "__future__",
+      "shoplite.errors",
+      "shoplite.models",
+      "shoplite.repository"
+    ],
+    "shoplite.clock": [
+      "__future__",
+      "datetime"
+    ],
+    "shoplite.errors": [],
+    "shoplite.inventory": [
+      "__future__",
+      "shoplite.errors",
+      "shoplite.repository"
+    ],
+    "shoplite.models": [
+      "__future__",
+      "dataclasses",
+      "datetime"
+    ],
+    "shoplite.orders": [
+      "__future__",
+      "shoplite.clock",
+      "shoplite.errors",
+      "shoplite.inventory",
+      "shoplite.models",
+      "shoplite.pricing",
+      "shoplite.repository"
+    ],
+    "shoplite.pricing": [
+      "__future__",
+      "shoplite.models"
+    ],
+    "shoplite.repository": [
+      "__future__",
+      "shoplite.errors",
+      "shoplite.models"
+    ]
+  },
+  "extension_points": {
+    "CartService": [
+      "create_cart",
+      "add_item",
+      "remove_item",
+      "subtotal_cents"
+    ],
+    "Clock": [
+      "now",
+      "advance"
+    ],
+    "InMemoryRepo": [
+      "add_product",
+      "get_product",
+      "list_products",
+      "save_cart",
+      "get_cart",
+      "save_order",
+      "get_order",
+      "next_id"
+    ],
+    "InventoryService": [
+      "available",
+      "reserve",
+      "release"
+    ],
+    "OrderService": [
+      "checkout",
+      "get"
+    ],
+    "PricingService": [
+      "line_total_cents",
+      "subtotal_cents"
+    ]
+  },
+  "all_classes": [
+    "App",
+    "Cart",
+    "CartItem",
+    "CartService",
+    "Clock",
+    "EmptyCart",
+    "InMemoryRepo",
+    "InvalidQuantity",
+    "InventoryService",
+    "NotFound",
+    "Order",
+    "OrderLine",
+    "OrderService",
+    "OutOfStock",
+    "PricingService",
+    "Product",
+    "ShopError"
+  ],
+  "all_functions": [
+    "build_app"
+  ]
+}

@@ -1,0 +1,79 @@
+diff --git a/shoplite/orders.py b/shoplite/orders.py
+--- a/shoplite/orders.py
++++ b/shoplite/orders.py
+@@ -43,7 +43,7 @@
+                 )
+             )
+ 
+-        subtotal = self._pricing.subtotal_cents(lines)
++        subtotal = self._pricing.subtotal_cents(lines, products=self._repo.products)
+ 
+         reserved: list[tuple[str, int]] = []
+         try:
+diff --git a/shoplite/pricing.py b/shoplite/pricing.py
+--- a/shoplite/pricing.py
++++ b/shoplite/pricing.py
+@@ -1,17 +1,56 @@
+-"""Pricing service for ShopLite."""
++"""Pricing service for ShopLite with bulk quantity tiers."""
+ 
+ from __future__ import annotations
+ 
+-from shoplite.models import OrderLine
++from shoplite.models import OrderLine, Product
+ 
+ 
+ class PricingService:
+-    """Calculates line totals and order subtotals."""
++    """Calculates line totals and order subtotals with bulk tier discounts."""
+ 
+     def line_total_cents(self, unit_price_cents: int, quantity: int) -> int:
+-        """Compute total price in cents for a single order line."""
++        """Compute un-discounted total price in cents for a single order line."""
+         return unit_price_cents * quantity
+ 
+-    def subtotal_cents(self, lines: list[OrderLine]) -> int:
+-        """Compute subtotal in cents across all order lines."""
+-        return sum(self.line_total_cents(line.unit_price_cents, line.quantity) for line in lines)
++    def tiered_line_total_cents(
++        self,
++        unit_price_cents: int,
++        quantity: int,
++        tier_quantity: int | None = None,
++    ) -> int:
++        """Compute line total after applying bulk quantity tier discount."""
++        raw = unit_price_cents * quantity
++        effective_qty = quantity if tier_quantity is None else tier_quantity
++        if effective_qty >= 5:
++            pct = 10
++        else:
++            pct = 0
++        if pct == 0:
++            return raw
++        discount = (raw * pct) // 100
++        return raw - discount
++
++    def subtotal_cents(
++        self,
++        lines: list[OrderLine],
++        products: dict[str, Product] | None = None,
++    ) -> int:
++        """Compute subtotal in cents across all order lines honoring bulk tiers."""
++        category_totals: dict[str, int] = {}
++        if products is not None:
++            for line in lines:
++                prod = products.get(line.product_id)
++                if prod is not None:
++                    category_totals[prod.category] = category_totals.get(prod.category, 0) + line.quantity
++
++        total = 0
++        for line in lines:
++            tier_qty = line.quantity
++            if products is not None and line.product_id in products:
++                tier_qty = category_totals[products[line.product_id].category]
++            total += self.tiered_line_total_cents(
++                line.unit_price_cents,
++                line.quantity,
++                tier_quantity=tier_qty,
++            )
++        return total

@@ -1,0 +1,144 @@
+{
+  "seed": 42,
+  "other_seed": 43,
+  "count": 12,
+  "matching": 12,
+  "total": 12,
+  "repeatability_rate": 1.0,
+  "seed_sensitivity_pct": 83.33,
+  "cross_run_validation_identical": true,
+  "comparisons": [
+    {
+      "task_id": "0000e7283d9c",
+      "template_id": "bugfix_family",
+      "run_a_task_md_sha": "28736333d3f7f2dcf2cbe0064e04a099cab39b01d14bdc763ebc252f397932b5",
+      "run_b_task_md_sha": "28736333d3f7f2dcf2cbe0064e04a099cab39b01d14bdc763ebc252f397932b5",
+      "run_a_patch_sha": "8de443236e974b360797cb1a0dcaa0072a3ac26d32e31f4fa06a13763b40e0b1",
+      "run_b_patch_sha": "8de443236e974b360797cb1a0dcaa0072a3ac26d32e31f4fa06a13763b40e0b1",
+      "run_a_tests_sha": "b6e9d25a96d3281490530bba19e2de37afe671ec672a5f38241e62be03da5a2c",
+      "run_b_tests_sha": "b6e9d25a96d3281490530bba19e2de37afe671ec672a5f38241e62be03da5a2c",
+      "match": true
+    },
+    {
+      "task_id": "0085156a4a1c",
+      "template_id": "low_stock_alerts",
+      "run_a_task_md_sha": "5a75a23007d2dca307e6e65bf5f17ef32c54c8dea8acbe670d2b484214cf5ff8",
+      "run_b_task_md_sha": "5a75a23007d2dca307e6e65bf5f17ef32c54c8dea8acbe670d2b484214cf5ff8",
+      "run_a_patch_sha": "66bf063c4fd61d3555aaaee6895e7682307350601f52948f45bee5f9f93bce0f",
+      "run_b_patch_sha": "66bf063c4fd61d3555aaaee6895e7682307350601f52948f45bee5f9f93bce0f",
+      "run_a_tests_sha": "fac60bfd9b7dbd3205d1ffd298f5e0d4850ba7200316e354d7243f0b135b1d4e",
+      "run_b_tests_sha": "fac60bfd9b7dbd3205d1ffd298f5e0d4850ba7200316e354d7243f0b135b1d4e",
+      "match": true
+    },
+    {
+      "task_id": "0e41093b0f4f",
+      "template_id": "bulk_pricing_tiers",
+      "run_a_task_md_sha": "505cb0a93daef62eb3067c41f7652f07179de1fd636adbf4b7dce2212f128b1d",
+      "run_b_task_md_sha": "505cb0a93daef62eb3067c41f7652f07179de1fd636adbf4b7dce2212f128b1d",
+      "run_a_patch_sha": "6b40d57c10f28163f0e308a57f553e61d09763d15b6764583cc8cd24a92e4904",
+      "run_b_patch_sha": "6b40d57c10f28163f0e308a57f553e61d09763d15b6764583cc8cd24a92e4904",
+      "run_a_tests_sha": "19c0b050baa8b11b04884d0695baba7bbf0e7603c675ba8bb03451cc486a0cee",
+      "run_b_tests_sha": "19c0b050baa8b11b04884d0695baba7bbf0e7603c675ba8bb03451cc486a0cee",
+      "match": true
+    },
+    {
+      "task_id": "13586e387986",
+      "template_id": "refactor_pricing_strategy",
+      "run_a_task_md_sha": "1e8052a2b53c5f6240b3bc7ded20c92adf7a6db60d62ad982afb159d72ec7f52",
+      "run_b_task_md_sha": "1e8052a2b53c5f6240b3bc7ded20c92adf7a6db60d62ad982afb159d72ec7f52",
+      "run_a_patch_sha": "b1c8ca1f0e0add54b0be442d22bcc03266a4ae681d847458ffbd122712ae9d8e",
+      "run_b_patch_sha": "b1c8ca1f0e0add54b0be442d22bcc03266a4ae681d847458ffbd122712ae9d8e",
+      "run_a_tests_sha": "61b4f694ad4091058e807434c1dd7069dec9cb7005399054cb149c000e6754a2",
+      "run_b_tests_sha": "61b4f694ad4091058e807434c1dd7069dec9cb7005399054cb149c000e6754a2",
+      "match": true
+    },
+    {
+      "task_id": "36b48fa97984",
+      "template_id": "bugfix_family",
+      "run_a_task_md_sha": "56d11aee2ca32ca0156bb6dea3f721c43899228d2b69952b4135ac3b1c9c7f92",
+      "run_b_task_md_sha": "56d11aee2ca32ca0156bb6dea3f721c43899228d2b69952b4135ac3b1c9c7f92",
+      "run_a_patch_sha": "d1088afb1de6a06b83560ebe291590c0739d73b2a03299bc3b797e501028788e",
+      "run_b_patch_sha": "d1088afb1de6a06b83560ebe291590c0739d73b2a03299bc3b797e501028788e",
+      "run_a_tests_sha": "8e739c3d5cc0d38a4bfc3bf057857d4faed860d492f8f9c0e4f703cf12dd25bc",
+      "run_b_tests_sha": "8e739c3d5cc0d38a4bfc3bf057857d4faed860d492f8f9c0e4f703cf12dd25bc",
+      "match": true
+    },
+    {
+      "task_id": "59b8f4ac61d5",
+      "template_id": "pagination_sorting",
+      "run_a_task_md_sha": "96f595a842114de0e12031fcb53f353b414bfb9bfdaa0f5887f89f827c651dbc",
+      "run_b_task_md_sha": "96f595a842114de0e12031fcb53f353b414bfb9bfdaa0f5887f89f827c651dbc",
+      "run_a_patch_sha": "a0eb7ada92b07cdba58dcb0b8fee69e1c7bbc524378a4d269edeeae93261e85f",
+      "run_b_patch_sha": "a0eb7ada92b07cdba58dcb0b8fee69e1c7bbc524378a4d269edeeae93261e85f",
+      "run_a_tests_sha": "624737af58f662c8e64eab3e254daea137cb16d2f630079d3fdb151e944e377e",
+      "run_b_tests_sha": "624737af58f662c8e64eab3e254daea137cb16d2f630079d3fdb151e944e377e",
+      "match": true
+    },
+    {
+      "task_id": "963e7852033b",
+      "template_id": "bulk_pricing_tiers",
+      "run_a_task_md_sha": "4d444a1081574fcb413ba8dc6c65554358c9b64c2919e00e36c53d07a43f930d",
+      "run_b_task_md_sha": "4d444a1081574fcb413ba8dc6c65554358c9b64c2919e00e36c53d07a43f930d",
+      "run_a_patch_sha": "594047bc13449fb64f35e277b115608dc7b56e55fb97ba23a36ecc32438d4bbe",
+      "run_b_patch_sha": "594047bc13449fb64f35e277b115608dc7b56e55fb97ba23a36ecc32438d4bbe",
+      "run_a_tests_sha": "ed3c6304c062fb8071f3a4eaee89f7ea1a6d0e35f02e64f21697217fb2ce5fb9",
+      "run_b_tests_sha": "ed3c6304c062fb8071f3a4eaee89f7ea1a6d0e35f02e64f21697217fb2ce5fb9",
+      "match": true
+    },
+    {
+      "task_id": "a1958151e3c7",
+      "template_id": "wishlist",
+      "run_a_task_md_sha": "8f84844c0dca520da5c00598fb95fd6dcd23f883c24e75458ed9dde620cbe4de",
+      "run_b_task_md_sha": "8f84844c0dca520da5c00598fb95fd6dcd23f883c24e75458ed9dde620cbe4de",
+      "run_a_patch_sha": "b60bf3b25f5b063cb1c4c0dd5061e819b4537192e70609797f96f74423c7265a",
+      "run_b_patch_sha": "b60bf3b25f5b063cb1c4c0dd5061e819b4537192e70609797f96f74423c7265a",
+      "run_a_tests_sha": "041f1f68e4e3fa9846c3738e5010a6688e6ebea40de15c446b40cdf90cfbb54b",
+      "run_b_tests_sha": "041f1f68e4e3fa9846c3738e5010a6688e6ebea40de15c446b40cdf90cfbb54b",
+      "match": true
+    },
+    {
+      "task_id": "b368d96c3efc",
+      "template_id": "discount_codes",
+      "run_a_task_md_sha": "56a6a9eaeb128356f4d0298ebcc5104ef8bcc08d5cc7004e2331396e3c5fe34b",
+      "run_b_task_md_sha": "56a6a9eaeb128356f4d0298ebcc5104ef8bcc08d5cc7004e2331396e3c5fe34b",
+      "run_a_patch_sha": "40f3b59f02fe3bf22d87281df70f31ad2a9b2685f6e9f6c4cb64a9024afcacb9",
+      "run_b_patch_sha": "40f3b59f02fe3bf22d87281df70f31ad2a9b2685f6e9f6c4cb64a9024afcacb9",
+      "run_a_tests_sha": "8c68f54373fadcf5c0a55976b27fcaf42a7b598f344d5acff182457c132962bf",
+      "run_b_tests_sha": "8c68f54373fadcf5c0a55976b27fcaf42a7b598f344d5acff182457c132962bf",
+      "match": true
+    },
+    {
+      "task_id": "bf68a9d0ce04",
+      "template_id": "product_search_filter",
+      "run_a_task_md_sha": "3a2e3349eb54a7707d45cc80c245e73903405046c7c447e743f5c7ae8623e6c7",
+      "run_b_task_md_sha": "3a2e3349eb54a7707d45cc80c245e73903405046c7c447e743f5c7ae8623e6c7",
+      "run_a_patch_sha": "2154855d84530f7f7adb47f9b95088936909438550a92398a876608b5d8ea3fa",
+      "run_b_patch_sha": "2154855d84530f7f7adb47f9b95088936909438550a92398a876608b5d8ea3fa",
+      "run_a_tests_sha": "198f1a705922e5d6bd1034e8710b0d280b27863d5dfb8d6725695fe2015d3938",
+      "run_b_tests_sha": "198f1a705922e5d6bd1034e8710b0d280b27863d5dfb8d6725695fe2015d3938",
+      "match": true
+    },
+    {
+      "task_id": "f0efa32aca7c",
+      "template_id": "tax_calculation",
+      "run_a_task_md_sha": "6ab5fa9a6da391ba5b5d0fdffe876cbe4bb49e0d10a9e9f4c9aa997399f881d2",
+      "run_b_task_md_sha": "6ab5fa9a6da391ba5b5d0fdffe876cbe4bb49e0d10a9e9f4c9aa997399f881d2",
+      "run_a_patch_sha": "f70230ca0c1b894b4dbec4cabe1355c8e879bf23550a21965b383249cd02f6f6",
+      "run_b_patch_sha": "f70230ca0c1b894b4dbec4cabe1355c8e879bf23550a21965b383249cd02f6f6",
+      "run_a_tests_sha": "7e49b1acfcec364d64ac20b749af7ad6b94fc07260ff81b530d2d2213e5cddae",
+      "run_b_tests_sha": "7e49b1acfcec364d64ac20b749af7ad6b94fc07260ff81b530d2d2213e5cddae",
+      "match": true
+    },
+    {
+      "task_id": "fc9dad35e81b",
+      "template_id": "order_cancellation",
+      "run_a_task_md_sha": "771391b3e799f86ec23ed63400ff9fc3889f2295f355050fd8091d34d72e9211",
+      "run_b_task_md_sha": "771391b3e799f86ec23ed63400ff9fc3889f2295f355050fd8091d34d72e9211",
+      "run_a_patch_sha": "a0a68f4e297a2eb71bcdd8149cec54c0643372845fa9582c853c7fb7e5fe071f",
+      "run_b_patch_sha": "a0a68f4e297a2eb71bcdd8149cec54c0643372845fa9582c853c7fb7e5fe071f",
+      "run_a_tests_sha": "d136fe957e590113bda5298d2d4bb4a86c1fcc642d96bdb66c1b99cc397aa8ad",
+      "run_b_tests_sha": "d136fe957e590113bda5298d2d4bb4a86c1fcc642d96bdb66c1b99cc397aa8ad",
+      "match": true
+    }
+  ]
+}

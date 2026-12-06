@@ -1,0 +1,21 @@
+diff --git a/shoplite/orders.py b/shoplite/orders.py
+--- a/shoplite/orders.py
++++ b/shoplite/orders.py
+@@ -45,8 +45,15 @@
+ 
+         subtotal = self._pricing.subtotal_cents(lines)
+ 
+-        for line in lines:
+-            self._inventory.reserve(line.product_id, line.quantity)
++        reserved: list[tuple[str, int]] = []
++        try:
++            for line in lines:
++                self._inventory.reserve(line.product_id, line.quantity)
++                reserved.append((line.product_id, line.quantity))
++        except Exception:
++            for prod_id, qty in reserved:
++                self._inventory.release(prod_id, qty)
++            raise
+ 
+         order = Order(
+             id=self._repo.next_id("order"),

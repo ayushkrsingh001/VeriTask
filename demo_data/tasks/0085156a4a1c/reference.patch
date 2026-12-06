@@ -1,0 +1,61 @@
+diff --git a/shoplite/inventory.py b/shoplite/inventory.py
+--- a/shoplite/inventory.py
++++ b/shoplite/inventory.py
+@@ -1,24 +1,32 @@
+-"""Inventory management service for ShopLite."""
++"""Inventory management service with low-stock alert notifications."""
+ 
+ from __future__ import annotations
++
++from typing import Callable
+ 
+ from shoplite.errors import InvalidQuantity, OutOfStock
+ from shoplite.repository import InMemoryRepo
+ 
+ 
+ class InventoryService:
+-    """Tracks and reserves product stock levels."""
++    """Tracks and reserves product stock levels with alert callbacks."""
+ 
+     def __init__(self, repo: InMemoryRepo) -> None:
+-        """Initialize InventoryService with a repository."""
++        """Initialize InventoryService with repository and empty handler list."""
+         self._repo = repo
++        self._handlers: list[Callable[[str, int], None]] = []
++        self._alerted: set[str] = set()
++
++    def register_alert_handler(self, callback: Callable[[str, int], None]) -> None:
++        """Register a callback(product_id, remaining_stock) for low-stock alerts."""
++        self._handlers.append(callback)
+ 
+     def available(self, product_id: str) -> int:
+         """Return available stock count for a product."""
+         return self._repo.get_product(product_id).stock
+ 
+     def reserve(self, product_id: str, quantity: int) -> None:
+-        """Reserve stock for a product, raising OutOfStock if insufficient."""
++        """Reserve stock for a product and emit low-stock alerts if triggered."""
+         if quantity <= 0:
+             raise InvalidQuantity(f"Quantity must be positive, got {quantity}")
+         product = self._repo.get_product(product_id)
+@@ -29,9 +37,19 @@
+                 f"Insufficient stock for '{product_id}': requested {quantity}, available {product.stock}"
+             )
+ 
++        is_low = product.stock <= 1
++
++        if is_low:
++            if product_id not in self._alerted:
++                self._alerted.add(product_id)
++                for handler in self._handlers:
++                    handler(product_id, product.stock)
++
+     def release(self, product_id: str, quantity: int) -> None:
+-        """Release previously reserved stock back into inventory."""
++        """Release previously reserved stock back into inventory without firing alerts."""
+         if quantity <= 0:
+             raise InvalidQuantity(f"Quantity must be positive, got {quantity}")
+         product = self._repo.get_product(product_id)
+         product.stock += quantity
++        if product.stock > 1:
++            self._alerted.discard(product_id)

@@ -1,0 +1,66 @@
+diff --git a/shoplite/errors.py b/shoplite/errors.py
+--- a/shoplite/errors.py
++++ b/shoplite/errors.py
+@@ -19,3 +19,12 @@
+ 
+ class EmptyCart(ShopError):
+     """Raised when attempting to check out an empty cart."""
++
++
++class CancellationError(ShopError):
++    """Raised when an order cannot be cancelled."""
++
++    def __init__(self, reason: str) -> None:
++        """Initialize with a machine-readable cancellation failure reason."""
++        self.reason = reason
++        super().__init__(f"Order cannot be cancelled: {reason}")
+diff --git a/shoplite/orders.py b/shoplite/orders.py
+--- a/shoplite/orders.py
++++ b/shoplite/orders.py
+@@ -1,9 +1,11 @@
+-"""Order checkout and retrieval service for ShopLite."""
++"""Order checkout, retrieval, and cancellation service for ShopLite."""
+ 
+ from __future__ import annotations
+ 
++from datetime import timedelta
++
+ from shoplite.clock import Clock
+-from shoplite.errors import EmptyCart
++from shoplite.errors import CancellationError, EmptyCart
+ from shoplite.inventory import InventoryService
+ from shoplite.models import Order, OrderLine
+ from shoplite.pricing import PricingService
+@@ -11,7 +13,7 @@
+ 
+ 
+ class OrderService:
+-    """Orchestrates cart checkout and order lookup."""
++    """Orchestrates cart checkout, cancellation, and order lookup."""
+ 
+     def __init__(
+         self,
+@@ -69,6 +71,23 @@
+         self._repo.save_order(order)
+         return order
+ 
++    def cancel(self, order_id: str) -> Order:
++        """Cancel a placed order within the allowed time window and restock items."""
++        order = self._repo.get_order(order_id)
++        if order.status == "CANCELLED":
++            return order
++
++        elapsed = self._clock.now() - order.created_at
++        if elapsed > timedelta(minutes=1440):
++            raise CancellationError("expired_window")
++
++        for line in order.lines:
++            self._inventory.release(line.product_id, line.quantity)
++
++        order.status = "CANCELLED"
++        self._repo.save_order(order)
++        return order
++
+     def get(self, order_id: str) -> Order:
+         """Retrieve a placed or cancelled order by ID."""
+         return self._repo.get_order(order_id)

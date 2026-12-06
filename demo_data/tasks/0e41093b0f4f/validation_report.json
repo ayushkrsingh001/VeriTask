@@ -1,0 +1,66 @@
+{
+  "task_id": "0e41093b0f4f",
+  "gates": [
+    {
+      "gate": "G1",
+      "name": "baseline_green",
+      "passed": true,
+      "details": "All 35 baseline tests passed.",
+      "duration_s": 1.16
+    },
+    {
+      "gate": "G2",
+      "name": "fail_before",
+      "passed": true,
+      "details": "All 6 hidden tests fail before fix.",
+      "duration_s": 1.251
+    },
+    {
+      "gate": "G3",
+      "name": "pass_after_reference",
+      "passed": true,
+      "details": "All 6 F2P and 35 P2P tests pass.",
+      "duration_s": 2.258
+    },
+    {
+      "gate": "G4",
+      "name": "stability_flake",
+      "passed": true,
+      "details": "5 runs completed; differing_runs=0, flake_rate=0.0",
+      "duration_s": 11.429
+    },
+    {
+      "gate": "G5",
+      "name": "requirement_coverage",
+      "passed": true,
+      "details": "All 6 requirements covered across tagged tests.",
+      "duration_s": 0.001
+    },
+    {
+      "gate": "G6",
+      "name": "mutation_sensitivity",
+      "passed": true,
+      "details": "Killed 10/11 mutants (score=0.91).",
+      "duration_s": 13.689
+    },
+    {
+      "gate": "G7",
+      "name": "non_trivial",
+      "passed": true,
+      "details": "Noop solver resolves 0/6 hidden tests (non-trivial).",
+      "duration_s": 0.0
+    },
+    {
+      "gate": "G8",
+      "name": "no_leakage",
+      "passed": true,
+      "details": "No hidden-test or reference-solution leakage detected.",
+      "duration_s": 0.005
+    }
+  ],
+  "passed": true,
+  "flake_runs": 5,
+  "flake_rate": 0.0,
+  "mutation_score": 0.9091,
+  "reference_patch_sha": "6b40d57c10f28163f0e308a57f553e61d09763d15b6764583cc8cd24a92e4904"
+}

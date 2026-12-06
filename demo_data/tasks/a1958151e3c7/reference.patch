@@ -1,0 +1,132 @@
+diff --git a/shoplite/app.py b/shoplite/app.py
+--- a/shoplite/app.py
++++ b/shoplite/app.py
+@@ -10,6 +10,7 @@
+ from shoplite.orders import OrderService
+ from shoplite.pricing import PricingService
+ from shoplite.repository import InMemoryRepo
++from shoplite.wishlist import WishlistService
+ 
+ 
+ @dataclass
+@@ -22,6 +23,7 @@
+     inventory: InventoryService
+     pricing: PricingService
+     orders: OrderService
++    wishlist: WishlistService
+ 
+ 
+ def build_app(clock: Clock | None = None) -> App:
+@@ -32,6 +34,7 @@
+     pricing = PricingService()
+     cart = CartService(repo)
+     orders = OrderService(repo, inventory, pricing, clk)
++    wishlist = WishlistService(repo, cart)
+     return App(
+         repo=repo,
+         clock=clk,
+@@ -39,4 +42,5 @@
+         inventory=inventory,
+         pricing=pricing,
+         orders=orders,
++        wishlist=wishlist,
+     )
+diff --git a/shoplite/errors.py b/shoplite/errors.py
+--- a/shoplite/errors.py
++++ b/shoplite/errors.py
+@@ -19,3 +19,12 @@
+ 
+ class EmptyCart(ShopError):
+     """Raised when attempting to check out an empty cart."""
++
++
++class WishlistError(ShopError):
++    """Raised when a wishlist rule is violated."""
++
++    def __init__(self, reason: str) -> None:
++        """Initialize with a machine-readable wishlist error reason."""
++        self.reason = reason
++        super().__init__(f"Wishlist error: {reason}")
+diff --git a/shoplite/repository.py b/shoplite/repository.py
+--- a/shoplite/repository.py
++++ b/shoplite/repository.py
+@@ -7,13 +7,14 @@
+ 
+ 
+ class InMemoryRepo:
+-    """Deterministic in-memory store for products, carts, and orders."""
++    """Deterministic in-memory store for products, carts, orders, and wishlists."""
+ 
+     def __init__(self) -> None:
+         """Initialize empty entity collections and deterministic ID counters."""
+         self.products: dict[str, Product] = {}
+         self.carts: dict[str, Cart] = {}
+         self.orders: dict[str, Order] = {}
++        self.wishlists: dict[str, list[str]] = {}
+         self._counters: dict[str, int] = {}
+ 
+     def add_product(self, p: Product) -> None:
+diff --git a/shoplite/wishlist.py b/shoplite/wishlist.py
+--- /dev/null
++++ b/shoplite/wishlist.py
+@@ -0,0 +1,60 @@
++"""Per-user wishlist management service for ShopLite."""
++
++from __future__ import annotations
++
++from shoplite.cart import CartService
++from shoplite.errors import InvalidQuantity, NotFound, OutOfStock, WishlistError
++from shoplite.models import Cart, Product
++from shoplite.repository import InMemoryRepo
++
++
++class WishlistService:
++    """Manages per-user wishlists and moving items into carts."""
++
++    def __init__(self, repo: InMemoryRepo, cart_service: CartService) -> None:
++        """Initialize WishlistService with repository and cart service."""
++        self._repo = repo
++        self._cart = cart_service
++
++    def add(self, user_id: str, product_id: str) -> list[str]:
++        """Add a product to a user's wishlist, enforcing size and duplicate policies."""
++        self._repo.get_product(product_id)
++        items = self._repo.wishlists.setdefault(user_id, [])
++        if product_id in items:
++            raise WishlistError("duplicate")
++        if len(items) >= 5:
++            raise WishlistError("full")
++        items.append(product_id)
++        return list(items)
++
++    def remove(self, user_id: str, product_id: str) -> list[str]:
++        """Remove a product from a user's wishlist or raise NotFound."""
++        items = self._repo.wishlists.get(user_id, [])
++        if product_id not in items:
++            raise NotFound(f"Product '{product_id}' not in wishlist for '{user_id}'")
++        items.remove(product_id)
++        return list(items)
++
++    def list(self, user_id: str) -> list[Product]:
++        """Return Product objects in the user's wishlist in insertion order."""
++        items = self._repo.wishlists.get(user_id, [])
++        return [self._repo.get_product(pid) for pid in items]
++
++    def move_to_cart(
++        self,
++        user_id: str,
++        product_id: str,
++        cart_id: str,
++        quantity: int = 1,
++    ) -> Cart:
++        """Move a wishlisted product into a shopping cart after checking stock."""
++        if quantity <= 0:
++            raise InvalidQuantity(f"Quantity must be positive, got {quantity}")
++        items = self._repo.wishlists.get(user_id, [])
++        if product_id not in items:
++            raise NotFound(f"Product '{product_id}' not in wishlist for '{user_id}'")
++        product = self._repo.get_product(product_id)
++        if product.stock < quantity:
++            raise OutOfStock(f"Insufficient stock for '{product_id}'")
++        cart = self._cart.add_item(cart_id, product_id, quantity)
++        return cart

@@ -1,0 +1,93 @@
+{
+  "task_id": "59b8f4ac61d5",
+  "template_id": "pagination_sorting",
+  "task_type": "feature",
+  "title": "Add paginated and sorted product listing",
+  "category": "catalog",
+  "params": {
+    "default_page_size": 20,
+    "max_page_size": 50,
+    "sort_by": "stock",
+    "tie_breaker": "id"
+  },
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "`InMemoryRepo.list_products_page(page=1, page_size=None, sort_by=\"stock\", order=\"asc\")` returns a `PageResult(items, total, page, page_size, total_pages)`."
+    },
+    {
+      "id": "REQ-2",
+      "text": "When `page_size` is `None`, it defaults to 20; any `page_size` greater than 50 is clamped to 50."
+    },
+    {
+      "id": "REQ-3",
+      "text": "`sort_by` supports `\"price\"`, `\"name\"`, and `\"stock\"` (default `\"stock\"`), and `order` supports `\"asc\"` and `\"desc\"`."
+    },
+    {
+      "id": "REQ-4",
+      "text": "Ties on the primary sort field are broken deterministically in ascending order by product `id`."
+    },
+    {
+      "id": "REQ-5",
+      "text": "Out-of-range pages (`page > total_pages`) return an empty `items` list while preserving `total` and `total_pages`."
+    },
+    {
+      "id": "REQ-6",
+      "text": "Invalid arguments (`page < 1`, `page_size < 1`, unknown `sort_by`, or unknown `order`) raise `InvalidPagination`."
+    }
+  ],
+  "interface_contract": "- `shoplite/errors.py`:\n  - `InvalidPagination(ShopError)`\n- `shoplite/repository.py`:\n  - `PageResult` dataclass with attributes `items: list[Product]`, `total: int`, `page: int`, `page_size: int`, `total_pages: int`.\n  - `InMemoryRepo.list_products_page(page: int = 1, page_size: int | None = None, sort_by: str = \"stock\", order: str = \"asc\") -> PageResult`",
+  "files_to_modify": [
+    "shoplite/errors.py",
+    "shoplite/repository.py"
+  ],
+  "fail_to_pass": [
+    "hidden_tests/test_pagination_sorting.py::test_default_pagination_and_metadata_public",
+    "hidden_tests/test_pagination_sorting.py::test_invalid_pagination_inputs_raise",
+    "hidden_tests/test_pagination_sorting.py::test_out_of_range_and_empty_catalog",
+    "hidden_tests/test_pagination_sorting.py::test_page_size_clamped_to_max",
+    "hidden_tests/test_pagination_sorting.py::test_sort_by_all_fields_asc_and_desc_public",
+    "hidden_tests/test_pagination_sorting.py::test_tie_breaker_ordering"
+  ],
+  "pass_to_pass": [
+    "tests/test_cart.py::test_add_item_distinct_products",
+    "tests/test_cart.py::test_add_item_merges_same_product",
+    "tests/test_cart.py::test_add_item_negative_quantity_raises",
+    "tests/test_cart.py::test_add_item_single_product",
+    "tests/test_cart.py::test_add_item_unknown_cart_raises",
+    "tests/test_cart.py::test_add_item_unknown_product_raises",
+    "tests/test_cart.py::test_add_item_zero_quantity_raises",
+    "tests/test_cart.py::test_cart_subtotal_cents_multi_item",
+    "tests/test_cart.py::test_cart_subtotal_empty_is_zero",
+    "tests/test_cart.py::test_create_cart_assigns_deterministic_ids",
+    "tests/test_cart.py::test_list_products_preserves_insertion_order",
+    "tests/test_cart.py::test_remove_item_absent_raises",
+    "tests/test_cart.py::test_remove_item_removes_exact_product",
+    "tests/test_inventory.py::test_available_returns_stock",
+    "tests/test_inventory.py::test_available_unknown_product_raises",
+    "tests/test_inventory.py::test_release_full_quantity",
+    "tests/test_inventory.py::test_release_invalid_quantity_raises",
+    "tests/test_inventory.py::test_release_restores_stock",
+    "tests/test_inventory.py::test_reserve_decrements_stock",
+    "tests/test_inventory.py::test_reserve_exact_stock_reaches_zero",
+    "tests/test_inventory.py::test_reserve_exceeding_stock_raises_out_of_stock",
+    "tests/test_inventory.py::test_reserve_invalid_quantity_raises",
+    "tests/test_orders.py::test_checkout_creates_placed_order",
+    "tests/test_orders.py::test_checkout_empty_cart_raises",
+    "tests/test_orders.py::test_checkout_out_of_stock_is_atomic",
+    "tests/test_orders.py::test_checkout_reserves_inventory",
+    "tests/test_orders.py::test_checkout_unknown_cart_raises",
+    "tests/test_orders.py::test_checkout_uses_injected_clock",
+    "tests/test_orders.py::test_get_order_returns_saved_order",
+    "tests/test_orders.py::test_get_unknown_order_raises",
+    "tests/test_pricing.py::test_clock_deterministic_initial_and_advance",
+    "tests/test_pricing.py::test_line_total_cents_multiple_units",
+    "tests/test_pricing.py::test_line_total_cents_single_unit",
+    "tests/test_pricing.py::test_subtotal_cents_empty_lines",
+    "tests/test_pricing.py::test_subtotal_cents_multiple_lines"
+  ],
+  "difficulty": "medium",
+  "difficulty_score": 6.26,
+  "seed": 42,
+  "generator": "template"
+}

@@ -1,0 +1,42 @@
+diff --git a/shoplite/repository.py b/shoplite/repository.py
+--- a/shoplite/repository.py
++++ b/shoplite/repository.py
+@@ -30,6 +30,38 @@
+         """Return all products in insertion order."""
+         return list(self.products.values())
+ 
++    def search_products(
++        self,
++        query: str = "",
++        category: str | None = None,
++        min_price: int | None = None,
++        max_price: int | None = None,
++    ) -> list[Product]:
++        """Search and filter products while preserving insertion order."""
++        q = query.strip()
++        q_norm = q.lower()
++
++        results: list[Product] = []
++        for product in self.products.values():
++            if q_norm:
++                name_norm = product.name.lower()
++                if q_norm not in name_norm:
++                    continue
++
++            if category is not None and product.category != category:
++                continue
++
++            if min_price is not None:
++                if product.price_cents <= min_price:
++                    continue
++
++            if max_price is not None:
++                if product.price_cents >= max_price:
++                    continue
++
++            results.append(product)
++        return results
++
+     def save_cart(self, c: Cart) -> None:
+         """Persist a cart instance."""
+         self.carts[c.id] = c

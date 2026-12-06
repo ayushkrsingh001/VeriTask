@@ -1,0 +1,141 @@
+{
+  "solver": "reference",
+  "total": 12,
+  "resolved_count": 12,
+  "resolved_rate": 1.0,
+  "mean_score": 1.0,
+  "results": [
+    {
+      "task_id": "0000e7283d9c",
+      "solver": "reference",
+      "resolved": true,
+      "f2p_passed": 4,
+      "f2p_total": 4,
+      "p2p_passed": 34,
+      "p2p_total": 34,
+      "score": 1.0,
+      "notes": ""
+    },
+    {
+      "task_id": "0085156a4a1c",
+      "solver": "reference",
+      "resolved": true,
+      "f2p_passed": 6,
+      "f2p_total": 6,
+      "p2p_passed": 35,
+      "p2p_total": 35,
+      "score": 1.0,
+      "notes": ""
+    },
+    {
+      "task_id": "0e41093b0f4f",
+      "solver": "reference",
+      "resolved": true,
+      "f2p_passed": 6,
+      "f2p_total": 6,
+      "p2p_passed": 35,
+      "p2p_total": 35,
+      "score": 1.0,
+      "notes": ""
+    },
+    {
+      "task_id": "13586e387986",
+      "solver": "reference",
+      "resolved": true,
+      "f2p_passed": 6,
+      "f2p_total": 6,
+      "p2p_passed": 35,
+      "p2p_total": 35,
+      "score": 1.0,
+      "notes": ""
+    },
+    {
+      "task_id": "36b48fa97984",
+      "solver": "reference",
+      "resolved": true,
+      "f2p_passed": 4,
+      "f2p_total": 4,
+      "p2p_passed": 34,
+      "p2p_total": 34,
+      "score": 1.0,
+      "notes": ""
+    },
+    {
+      "task_id": "59b8f4ac61d5",
+      "solver": "reference",
+      "resolved": true,
+      "f2p_passed": 6,
+      "f2p_total": 6,
+      "p2p_passed": 35,
+      "p2p_total": 35,
+      "score": 1.0,
+      "notes": ""
+    },
+    {
+      "task_id": "963e7852033b",
+      "solver": "reference",
+      "resolved": true,
+      "f2p_passed": 6,
+      "f2p_total": 6,
+      "p2p_passed": 35,
+      "p2p_total": 35,
+      "score": 1.0,
+      "notes": ""
+    },
+    {
+      "task_id": "a1958151e3c7",
+      "solver": "reference",
+      "resolved": true,
+      "f2p_passed": 6,
+      "f2p_total": 6,
+      "p2p_passed": 35,
+      "p2p_total": 35,
+      "score": 1.0,
+      "notes": ""
+    },
+    {
+      "task_id": "b368d96c3efc",
+      "solver": "reference",
+      "resolved": true,
+      "f2p_passed": 10,
+      "f2p_total": 10,
+      "p2p_passed": 35,
+      "p2p_total": 35,
+      "score": 1.0,
+      "notes": ""
+    },
+    {
+      "task_id": "bf68a9d0ce04",
+      "solver": "reference",
+      "resolved": true,
+      "f2p_passed": 6,
+      "f2p_total": 6,
+      "p2p_passed": 35,
+      "p2p_total": 35,
+      "score": 1.0,
+      "notes": ""
+    },
+    {
+      "task_id": "f0efa32aca7c",
+      "solver": "reference",
+      "resolved": true,
+      "f2p_passed": 7,
+      "f2p_total": 7,
+      "p2p_passed": 35,
+      "p2p_total": 35,
+      "score": 1.0,
+      "notes": ""
+    },
+    {
+      "task_id": "fc9dad35e81b",
+      "solver": "reference",
+      "resolved": true,
+      "f2p_passed": 6,
+      "f2p_total": 6,
+      "p2p_passed": 35,
+      "p2p_total": 35,
+      "score": 1.0,
+      "notes": ""
+    }
+  ]
+}

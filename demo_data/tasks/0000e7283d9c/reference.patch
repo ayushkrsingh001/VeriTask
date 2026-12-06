@@ -1,0 +1,12 @@
+diff --git a/shoplite/cart.py b/shoplite/cart.py
+--- a/shoplite/cart.py
++++ b/shoplite/cart.py
+@@ -28,7 +28,7 @@
+         self._repo.get_product(product_id)
+         for item in cart.items:
+             if item.product_id == product_id:
+-                item.quantity = quantity
++                item.quantity += quantity
+                 return cart
+         cart.items.append(CartItem(product_id=product_id, quantity=quantity))
+         return cart

@@ -1,0 +1,95 @@
+{
+  "task_id": "f0efa32aca7c",
+  "template_id": "tax_calculation",
+  "task_type": "feature",
+  "title": "Add region-based tax calculation to checkout",
+  "category": "pricing",
+  "params": {
+    "exempt_category": "books",
+    "rate_bp": 1250,
+    "rounding": "bankers",
+    "tax_on": "after_discount"
+  },
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "`TaxService` (exposed as `app.tax`) supports registering region rates (`set_rate(region, rate_bp)`) with default region `\"US\"` configured at 1250 basis points."
+    },
+    {
+      "id": "REQ-2",
+      "text": "`OrderService.checkout(cart_id, region=None, discount_cents=0)` computes `Order.tax_cents` when `region` is provided, and keeps `tax_cents = 0` when `region` is `None`."
+    },
+    {
+      "id": "REQ-3",
+      "text": "Unknown `region` values raise `NotFound`."
+    },
+    {
+      "id": "REQ-4",
+      "text": "Products in category `\"books\"` are tax-exempt and excluded from the taxable base."
+    },
+    {
+      "id": "REQ-5",
+      "text": "Tax is calculated on the taxable subtotal minus `discount_cents` (clamped at 0)."
+    },
+    {
+      "id": "REQ-6",
+      "text": "Tax rounding uses integer bankers rounding on `(taxable_cents * rate_bp) / 10000`, and `Order.total_cents = subtotal_cents - discount_cents + tax_cents`."
+    }
+  ],
+  "interface_contract": "- `shoplite/tax.py`:\n  - `TaxService()` with `set_rate(region: str, rate_bp: int) -> None` and `calculate_tax_cents(lines: list[OrderLine], products: dict[str, Product], region: str, discount_cents: int = 0) -> int`.\n- `shoplite/app.py`:\n  - `App` gains attribute `tax: TaxService` wired in `build_app`.\n- `shoplite/orders.py`:\n  - `OrderService.checkout(cart_id: str, region: str | None = None, discount_cents: int = 0) -> Order`",
+  "files_to_modify": [
+    "shoplite/app.py",
+    "shoplite/orders.py",
+    "shoplite/tax.py"
+  ],
+  "fail_to_pass": [
+    "hidden_tests/test_tax_calculation.py::test_custom_region_rate_registration",
+    "hidden_tests/test_tax_calculation.py::test_default_us_region_tax_at_checkout_public",
+    "hidden_tests/test_tax_calculation.py::test_exempt_category_handling",
+    "hidden_tests/test_tax_calculation.py::test_no_region_keeps_zero_tax_public",
+    "hidden_tests/test_tax_calculation.py::test_tax_on_policy_and_total_equation",
+    "hidden_tests/test_tax_calculation.py::test_tax_rounding_half_cent_boundaries",
+    "hidden_tests/test_tax_calculation.py::test_unknown_region_raises_not_found"
+  ],
+  "pass_to_pass": [
+    "tests/test_cart.py::test_add_item_distinct_products",
+    "tests/test_cart.py::test_add_item_merges_same_product",
+    "tests/test_cart.py::test_add_item_negative_quantity_raises",
+    "tests/test_cart.py::test_add_item_single_product",
+    "tests/test_cart.py::test_add_item_unknown_cart_raises",
+    "tests/test_cart.py::test_add_item_unknown_product_raises",
+    "tests/test_cart.py::test_add_item_zero_quantity_raises",
+    "tests/test_cart.py::test_cart_subtotal_cents_multi_item",
+    "tests/test_cart.py::test_cart_subtotal_empty_is_zero",
+    "tests/test_cart.py::test_create_cart_assigns_deterministic_ids",
+    "tests/test_cart.py::test_list_products_preserves_insertion_order",
+    "tests/test_cart.py::test_remove_item_absent_raises",
+    "tests/test_cart.py::test_remove_item_removes_exact_product",
+    "tests/test_inventory.py::test_available_returns_stock",
+    "tests/test_inventory.py::test_available_unknown_product_raises",
+    "tests/test_inventory.py::test_release_full_quantity",
+    "tests/test_inventory.py::test_release_invalid_quantity_raises",
+    "tests/test_inventory.py::test_release_restores_stock",
+    "tests/test_inventory.py::test_reserve_decrements_stock",
+    "tests/test_inventory.py::test_reserve_exact_stock_reaches_zero",
+    "tests/test_inventory.py::test_reserve_exceeding_stock_raises_out_of_stock",
+    "tests/test_inventory.py::test_reserve_invalid_quantity_raises",
+    "tests/test_orders.py::test_checkout_creates_placed_order",
+    "tests/test_orders.py::test_checkout_empty_cart_raises",
+    "tests/test_orders.py::test_checkout_out_of_stock_is_atomic",
+    "tests/test_orders.py::test_checkout_reserves_inventory",
+    "tests/test_orders.py::test_checkout_unknown_cart_raises",
+    "tests/test_orders.py::test_checkout_uses_injected_clock",
+    "tests/test_orders.py::test_get_order_returns_saved_order",
+    "tests/test_orders.py::test_get_unknown_order_raises",
+    "tests/test_pricing.py::test_clock_deterministic_initial_and_advance",
+    "tests/test_pricing.py::test_line_total_cents_multiple_units",
+    "tests/test_pricing.py::test_line_total_cents_single_unit",
+    "tests/test_pricing.py::test_subtotal_cents_empty_lines",
+    "tests/test_pricing.py::test_subtotal_cents_multiple_lines"
+  ],
+  "difficulty": "hard",
+  "difficulty_score": 9.95,
+  "seed": 42,
+  "generator": "template"
+}

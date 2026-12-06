@@ -1,0 +1,91 @@
+{
+  "task_id": "0085156a4a1c",
+  "template_id": "low_stock_alerts",
+  "task_type": "feature",
+  "title": "Add low-stock alert notifications on inventory reserve",
+  "category": "inventory",
+  "params": {
+    "fire": "once",
+    "include_zero": true,
+    "threshold": 1
+  },
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "`InventoryService.register_alert_handler(callback)` registers a callable invoked as `callback(product_id, remaining_stock)` when a reservation causes low stock."
+    },
+    {
+      "id": "REQ-2",
+      "text": "Low stock is triggered after `reserve(product_id, quantity)` when remaining stock is `<= 1` (including `0` remaining stock)."
+    },
+    {
+      "id": "REQ-3",
+      "text": "Above the threshold (`stock > 1`), `reserve` does NOT trigger any alert."
+    },
+    {
+      "id": "REQ-4",
+      "text": "Alert frequency is `once`: an alert fires only once per product while stock stays at or below 1, resetting only if `release` raises stock back above 1."
+    },
+    {
+      "id": "REQ-5",
+      "text": "`InventoryService.release(product_id, quantity)` never triggers low-stock alerts."
+    },
+    {
+      "id": "REQ-6",
+      "text": "Multiple registered handlers are all notified in registration order."
+    }
+  ],
+  "interface_contract": "- `shoplite/inventory.py`:\n  - `InventoryService.register_alert_handler(callback: Callable[[str, int], None]) -> None`",
+  "files_to_modify": [
+    "shoplite/inventory.py"
+  ],
+  "fail_to_pass": [
+    "hidden_tests/test_low_stock_alerts.py::test_alert_fire_frequency_and_release_reset",
+    "hidden_tests/test_low_stock_alerts.py::test_alert_fires_at_exact_threshold_and_not_above_public",
+    "hidden_tests/test_low_stock_alerts.py::test_multiple_handlers_called_in_order",
+    "hidden_tests/test_low_stock_alerts.py::test_release_never_fires_alert_public",
+    "hidden_tests/test_low_stock_alerts.py::test_repeat_reserve_within_positive_range",
+    "hidden_tests/test_low_stock_alerts.py::test_zero_stock_alert_policy"
+  ],
+  "pass_to_pass": [
+    "tests/test_cart.py::test_add_item_distinct_products",
+    "tests/test_cart.py::test_add_item_merges_same_product",
+    "tests/test_cart.py::test_add_item_negative_quantity_raises",
+    "tests/test_cart.py::test_add_item_single_product",
+    "tests/test_cart.py::test_add_item_unknown_cart_raises",
+    "tests/test_cart.py::test_add_item_unknown_product_raises",
+    "tests/test_cart.py::test_add_item_zero_quantity_raises",
+    "tests/test_cart.py::test_cart_subtotal_cents_multi_item",
+    "tests/test_cart.py::test_cart_subtotal_empty_is_zero",
+    "tests/test_cart.py::test_create_cart_assigns_deterministic_ids",
+    "tests/test_cart.py::test_list_products_preserves_insertion_order",
+    "tests/test_cart.py::test_remove_item_absent_raises",
+    "tests/test_cart.py::test_remove_item_removes_exact_product",
+    "tests/test_inventory.py::test_available_returns_stock",
+    "tests/test_inventory.py::test_available_unknown_product_raises",
+    "tests/test_inventory.py::test_release_full_quantity",
+    "tests/test_inventory.py::test_release_invalid_quantity_raises",
+    "tests/test_inventory.py::test_release_restores_stock",
+    "tests/test_inventory.py::test_reserve_decrements_stock",
+    "tests/test_inventory.py::test_reserve_exact_stock_reaches_zero",
+    "tests/test_inventory.py::test_reserve_exceeding_stock_raises_out_of_stock",
+    "tests/test_inventory.py::test_reserve_invalid_quantity_raises",
+    "tests/test_orders.py::test_checkout_creates_placed_order",
+    "tests/test_orders.py::test_checkout_empty_cart_raises",
+    "tests/test_orders.py::test_checkout_out_of_stock_is_atomic",
+    "tests/test_orders.py::test_checkout_reserves_inventory",
+    "tests/test_orders.py::test_checkout_unknown_cart_raises",
+    "tests/test_orders.py::test_checkout_uses_injected_clock",
+    "tests/test_orders.py::test_get_order_returns_saved_order",
+    "tests/test_orders.py::test_get_unknown_order_raises",
+    "tests/test_pricing.py::test_clock_deterministic_initial_and_advance",
+    "tests/test_pricing.py::test_line_total_cents_multiple_units",
+    "tests/test_pricing.py::test_line_total_cents_single_unit",
+    "tests/test_pricing.py::test_subtotal_cents_empty_lines",
+    "tests/test_pricing.py::test_subtotal_cents_multiple_lines"
+  ],
+  "difficulty": "medium",
+  "difficulty_score": 6.96,
+  "seed": 42,
+  "generator": "template"
+}

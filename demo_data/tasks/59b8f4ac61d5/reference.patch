@@ -1,0 +1,86 @@
+diff --git a/shoplite/errors.py b/shoplite/errors.py
+--- a/shoplite/errors.py
++++ b/shoplite/errors.py
+@@ -19,3 +19,7 @@
+ 
+ class EmptyCart(ShopError):
+     """Raised when attempting to check out an empty cart."""
++
++
++class InvalidPagination(ShopError):
++    """Raised when pagination or sorting parameters are invalid."""
+diff --git a/shoplite/repository.py b/shoplite/repository.py
+--- a/shoplite/repository.py
++++ b/shoplite/repository.py
+@@ -2,8 +2,21 @@
+ 
+ from __future__ import annotations
+ 
+-from shoplite.errors import NotFound
++from dataclasses import dataclass
++
++from shoplite.errors import InvalidPagination, NotFound
+ from shoplite.models import Cart, Order, Product
++
++
++@dataclass
++class PageResult:
++    """Paginated slice of products with metadata."""
++
++    items: list[Product]
++    total: int
++    page: int
++    page_size: int
++    total_pages: int
+ 
+ 
+ class InMemoryRepo:
+@@ -30,6 +43,48 @@
+         """Return all products in insertion order."""
+         return list(self.products.values())
+ 
++    def list_products_page(
++        self,
++        page: int = 1,
++        page_size: int | None = None,
++        sort_by: str = "stock",
++        order: str = "asc",
++    ) -> PageResult:
++        """Return a sorted, paginated slice of products."""
++        effective_size = 20 if page_size is None else page_size
++        if page < 1:
++            raise InvalidPagination(f"Page must be >= 1, got {page}")
++        if effective_size < 1:
++            raise InvalidPagination(f"Page size must be >= 1, got {effective_size}")
++        if sort_by not in {"price", "name", "stock"}:
++            raise InvalidPagination(f"Invalid sort_by: {sort_by}")
++        if order not in {"asc", "desc"}:
++            raise InvalidPagination(f"Invalid order: {order}")
++
++        effective_size = min(effective_size, 50)
++
++        items = list(self.products.values())
++        items.sort(key=lambda p: p.id)
++
++        if sort_by == "price":
++            items.sort(key=lambda p: p.price_cents, reverse=(order == "desc"))
++        elif sort_by == "name":
++            items.sort(key=lambda p: p.name, reverse=(order == "desc"))
++        else:
++            items.sort(key=lambda p: p.stock, reverse=(order == "desc"))
++
++        total = len(items)
++        total_pages = (total + effective_size - 1) // effective_size if total > 0 else 0
++        start = (page - 1) * effective_size
++        end = start + effective_size
++        return PageResult(
++            items=items[start:end],
++            total=total,
++            page=page,
++            page_size=effective_size,
++            total_pages=total_pages,
++        )
++
+     def save_cart(self, c: Cart) -> None:
+         """Persist a cart instance."""
+         self.carts[c.id] = c

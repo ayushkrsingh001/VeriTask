@@ -1,0 +1,86 @@
+diff --git a/shoplite/orders.py b/shoplite/orders.py
+--- a/shoplite/orders.py
++++ b/shoplite/orders.py
+@@ -6,7 +6,7 @@
+ from shoplite.errors import EmptyCart
+ from shoplite.inventory import InventoryService
+ from shoplite.models import Order, OrderLine
+-from shoplite.pricing import PricingService
++from shoplite.pricing import PricingStrategy
+ from shoplite.repository import InMemoryRepo
+ 
+ 
+@@ -17,7 +17,7 @@
+         self,
+         repo: InMemoryRepo,
+         inventory: InventoryService,
+-        pricing: PricingService,
++        pricing: PricingStrategy,
+         clock: Clock,
+     ) -> None:
+         """Initialize OrderService with required collaborators."""
+@@ -25,6 +25,10 @@
+         self._inventory = inventory
+         self._pricing = pricing
+         self._clock = clock
++
++    def set_pricing_strategy(self, strategy: PricingStrategy) -> None:
++        """Replace the active pricing strategy used during checkout."""
++        self._pricing = strategy
+ 
+     def checkout(self, cart_id: str) -> Order:
+         """Convert a non-empty cart into a placed Order, reserving stock atomically."""
+diff --git a/shoplite/pricing.py b/shoplite/pricing.py
+--- a/shoplite/pricing.py
++++ b/shoplite/pricing.py
+@@ -1,12 +1,27 @@
+-"""Pricing service for ShopLite."""
++"""Pricing strategy protocol and service for ShopLite."""
+ 
+ from __future__ import annotations
++
++from typing import Protocol, runtime_checkable
+ 
+ from shoplite.models import OrderLine
+ 
+ 
+-class PricingService:
+-    """Calculates line totals and order subtotals."""
++@runtime_checkable
++class PricingStrategy(Protocol):
++    """Protocol for pluggable order pricing strategies."""
++
++    def line_total_cents(self, unit_price_cents: int, quantity: int) -> int:
++        """Compute total price in cents for a single order line."""
++        ...
++
++    def subtotal_cents(self, lines: list[OrderLine]) -> int:
++        """Compute subtotal in cents across all order lines."""
++        ...
++
++
++class FlatPricing:
++    """Default pricing strategy multiplying unit prices by quantities."""
+ 
+     def line_total_cents(self, unit_price_cents: int, quantity: int) -> int:
+         """Compute total price in cents for a single order line."""
+@@ -15,3 +30,19 @@
+     def subtotal_cents(self, lines: list[OrderLine]) -> int:
+         """Compute subtotal in cents across all order lines."""
+         return sum(self.line_total_cents(line.unit_price_cents, line.quantity) for line in lines)
++
++
++class PricingService:
++    """Calculates line totals and order subtotals via a PricingStrategy."""
++
++    def __init__(self, strategy: PricingStrategy | None = None) -> None:
++        """Initialize PricingService with an optional PricingStrategy."""
++        self._strategy: PricingStrategy = strategy if strategy is not None else FlatPricing()
++
++    def line_total_cents(self, unit_price_cents: int, quantity: int) -> int:
++        """Delegate line total calculation to the active strategy."""
++        return self._strategy.line_total_cents(unit_price_cents, quantity)
++
++    def subtotal_cents(self, lines: list[OrderLine]) -> int:
++        """Delegate subtotal calculation to the active strategy."""
++        return self._strategy.subtotal_cents(lines)
